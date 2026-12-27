@@ -25,7 +25,11 @@ class _Unit:
 _DEFINITIONS = (
     ("area", "m**2", ("m²", "m2", "m^2", "m**2", "square meter", "square metre")),
     ("area", "ha", ("ha", "hectare")),
-    ("area", "km**2", ("km²", "km2", "km^2", "km**2", "square kilometer", "square kilometre")),
+    (
+        "area",
+        "km**2",
+        ("km²", "km2", "km^2", "km**2", "square kilometer", "square kilometre"),
+    ),
     ("length", "mm", ("mm", "millimeter", "millimetre")),
     ("length", "cm", ("cm", "centimeter", "centimetre")),
     ("length", "m", ("m", "meter", "metre")),
@@ -34,8 +38,16 @@ _DEFINITIONS = (
     ("ratio", "m/km", ("m/km",)),
     ("ratio", "percent", ("%", "percent")),
     ("angle", "degree", ("degree", "deg", "°")),
-    ("annual_rainfall", "mm/year", ("mm/year", "mm/yr", "millimeter/year", "millimetre/year")),
-    ("annual_rainfall", "cm/year", ("cm/year", "cm/yr", "centimeter/year", "centimetre/year")),
+    (
+        "annual_rainfall",
+        "mm/year",
+        ("mm/year", "mm/yr", "millimeter/year", "millimetre/year"),
+    ),
+    (
+        "annual_rainfall",
+        "cm/year",
+        ("cm/year", "cm/yr", "centimeter/year", "centimetre/year"),
+    ),
     ("annual_rainfall", "m/year", ("m/year", "m/yr", "meter/year", "metre/year")),
     ("time", "s", ("s", "second")),
     ("time", "min", ("min", "minute")),
@@ -45,8 +57,15 @@ _DEFINITIONS = (
     ("intensity", "mm/h", ("mm/h", "mm/hr", "millimeter/hour", "millimetre/hour")),
     ("intensity", "mm/min", ("mm/min", "millimeter/minute", "millimetre/minute")),
     ("intensity", "mm/s", ("mm/s", "millimeter/second", "millimetre/second")),
-    ("flow", "m**3/s", ("m³/s", "m3/s", "m^3/s", "m**3/s", "cubic meter/second", "cubic metre/second")),
+    (
+        "flow",
+        "m**3/s",
+        ("m³/s", "m3/s", "m^3/s", "m**3/s", "cubic meter/second", "cubic metre/second"),
+    ),
     ("flow", "L/s", ("L/s", "liter/second", "litre/second")),
+    ("volume", "m**3", ("m³", "m3", "m^3", "m**3", "cubic meter", "cubic metre")),
+    ("volume", "L", ("L", "liter", "litre")),
+    ("unit_discharge", "m**2/s", ("m²/s", "m2/s", "m^2/s", "m**2/s")),
 )
 _UNITS = {alias: _Unit(family, pint_name) for family, pint_name, aliases in _DEFINITIONS for alias in aliases}
 
@@ -86,6 +105,11 @@ def _compatible_units(source: object, target: object) -> tuple[_Unit, _Unit]:
 
 def _known_unit(unit: object) -> _Unit | None:
     return _UNITS.get(unit) if isinstance(unit, str) else None
+
+
+def is_known_unit(unit: object) -> bool:
+    """Return whether an explicit label belongs to the supported engineering registry."""
+    return _known_unit(unit) is not None
 
 
 def convert_value(value: float, source: str, target: str) -> float:
