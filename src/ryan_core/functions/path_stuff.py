@@ -1,5 +1,4 @@
 # ryan_core/functions/path_stuff.py
-import json
 import re
 from collections.abc import Iterable
 from pathlib import Path
@@ -36,20 +35,7 @@ _WINDOWS_RESERVED_NAMES: set[str] = {
 }
 
 
-def _load_network_mappings() -> dict[str, str]:
-    config_path: Path = Path(__file__).absolute().parents[1] / "classes" / "path_mappings.json"
-    if config_path.exists():
-        try:
-            with config_path.open(encoding="utf-8") as f:
-                mapping: dict[str, str] | None = json.load(f)
-                if isinstance(mapping, dict):
-                    return mapping
-        except Exception as e:
-            logger.warning("Failed to load path_mappings.json: {}", e)
-    return {}
-
-
-network_drive_mapping: dict[str, str] = _load_network_mappings()
+network_drive_mapping: dict[str, str] = {}
 
 
 def is_relative_to_current_directory(user_path: Path) -> bool:

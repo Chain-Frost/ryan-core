@@ -2,13 +2,31 @@
 requires = ["setuptools>=69", "wheel"]
 build-backend = "setuptools.build_meta"
 [project]
-name = "ryan-engineering-core"
+name = "ryan-core"
 version = "0.0.0.dev0"
 description = "Unit conversion, validation, file handling, ensemble statistics and process support"
 readme = "README.md"
 license = "SUL-1.0"
 requires-python = ">=3.11"
-dependencies = ["numpy", "pandas", "pint>=0.25.2", "rich", "loguru", "psutil", "colorama", "typing_extensions", "tqdm"]
+dependencies = [
+  "loguru",
+  "pint>=0.25.2",
+]
+
+[project.optional-dependencies]
+statistics = [
+  "numpy",
+]
+dataframe = [
+  "pandas",
+]
+dashboard = [
+  "colorama",
+  "rich",
+  "typing_extensions>=4.12",
+]
+full = ["ryan-core[statistics,dataframe,dashboard]"]
+
 [tool.setuptools.packages.find]
 where = ["src"]
 [tool.setuptools.package-data]

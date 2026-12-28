@@ -25,9 +25,10 @@ def test_is_relative_to_current_directory():
 
 
 def test_convert_network_path_to_drive_letter():
-    network_path = r"\\example.invalid\waterways\Project\data.csv"
+    network_path = r"\\example.invalid\testing\Project\data.csv"
     expected = Path(r"Q:\Project\data.csv")
-    assert convert_network_path_to_drive_letter(Path(network_path)) == expected
+    assert convert_network_path_to_drive_letter(Path(network_path)) == Path(network_path)
+    assert convert_network_path_to_drive_letter(Path(network_path), {r"\\example.invalid\testing": "Q:"}) == expected
 
     # If it doesn't match, return original
     assert convert_network_path_to_drive_letter(Path("C:/data.csv")) == Path("C:/data.csv")

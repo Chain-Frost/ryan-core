@@ -1,30 +1,33 @@
-# ryan-engineering-core
+# ryan-core
 
-Unit conversion, validation, file handling, ensemble statistics and process support. This is a local migration rehearsal derived from Chain-Frost/ryan-tools at 28ea377a. It has no supported public release.
+Unit conversion, validation, file handling, ensemble statistics and process support. This is an isolated migration candidate for [Ryan Tools #449](https://github.com/Chain-Frost/ryan-tools/issues/449). It has no authorised public release.
 
-Import `ryan_core` from Python 3.11 or later. Install the local wheel with its declared dependencies in a clean environment. Run `python -m pytest --import-mode=importlib tests` against the installed package. GDAL features require the corresponding native runtime and Python bindings. Ryan Tools owns the end-user scripts, orchestration and complete installation.
+## Use the local wheel
 
-## Included modules
+With Python 3.11–3.15, place the five trial wheels and their third-party dependencies in a local wheelhouse. Select only the features you need. Ryan Tools selects all package-managed features.
 
-- `ryan_core.functions.configuration_fields`
-- `ryan_core.functions.csv_safety`
-- `ryan_core.functions.dashboard_workflow`
-- `ryan_core.functions.dataframe_helpers`
-- `ryan_core.functions.engineering_units`
-- `ryan_core.functions.ensemble_settings`
-- `ryan_core.functions.ensemble_statistics`
-- `ryan_core.functions.file_metadata`
-- `ryan_core.functions.file_publication`
-- `ryan_core.functions.file_utils`
-- `ryan_core.functions.file_verification`
-- `ryan_core.functions.live_dashboard`
-- `ryan_core.functions.loguru_helpers`
-- `ryan_core.functions.multiprocessing_helpers`
-- `ryan_core.functions.numeric_validation`
-- `ryan_core.functions.pandas.median_calc`
-- `ryan_core.functions.path_stuff`
-- `ryan_core.functions.project_criteria`
+```console
+python -m pip install --no-index --find-links ./wheelhouse "ryan-core==0.0.0.dev0"
+```
 
-## Reproducing the trial
+```python
+from ryan_core.functions.engineering_units import convert_value
+assert convert_value(2500, 'L', 'm³') == 2.5
+```
 
-Use the accepted PyTUFLOW build from Ryan Tools at revision 14b4bc08fe016c1f5af28be49954008a56d23e64 for integration tests that exercise the batch validation API. Some tests require the shared Ryan Tools test data at commit b7fca6986abb870564452c6ed8f886461e2e8a10 under tests/test_data. Keep that data outside distributions. Native ASC_to_ASC and Windows-only checks remain separate.
+The base dependencies are loguru, pint>=0.25.2. Install `ryan-core[full]` for all package-managed profiles.
+
+| Profile | Requirements |
+|---|---|
+| `statistics` | `numpy` |
+| `dataframe` | `pandas` |
+| `dashboard` | `colorama`, `rich`, `typing_extensions>=4.12` |
+| `full` | `ryan-core[statistics,dataframe,dashboard]` |
+
+Keep the unit registry and numerical contracts independent of applications. Never put a site-specific path map here. Statistics, data frames and dashboards belong in optional profiles.
+
+## Validation and ownership
+
+Run `python -m pytest tests` with the full installed wheel and pytest. Use the shared test-data checkout at revision `b7fca6986abb870564452c6ed8f886461e2e8a10` under `tests/test_data` for file discovery tests. Core tests also need psutil. GIS tests may require external GDAL bindings. Native tools are qualified separately. The complete installer, copied wrappers, MCP, embedded initialiser and orchestration remain with Ryan Tools.
+
+See [LICENSE](LICENSE) and [NOTICES.md](NOTICES.md) before redistribution.
