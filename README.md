@@ -1,10 +1,15 @@
 # ryan-core
 
-Unit conversion, validation, file handling, ensemble statistics and process support. This is an isolated migration candidate for [Ryan Tools #449](https://github.com/Chain-Frost/ryan-tools/issues/449). It has no authorised public release.
+Shared engineering units, numeric validation, file discovery, ensemble statistics and process helpers.
 
-## Use the local wheel
+This package is staged with the Ryan Tools migration.
+[Architecture and rollout status](https://github.com/Chain-Frost/ryan-tools/issues/449)
 
-With Python 3.11–3.15, place the five trial wheels and their third-party dependencies in a local wheelhouse. Select only the features you need. Ryan Tools selects all package-managed features.
+## Install from a local wheelhouse
+
+Use Python 3.11 through 3.15. Put the reviewed wheel and its dependencies for
+your platform and Python version in `wheelhouse`. The five Ryan specialist
+packages in this migration use version `26.12.28.1`.
 
 ```console
 python -m pip install --no-index --find-links ./wheelhouse "ryan-core==26.12.28.1"
@@ -12,22 +17,40 @@ python -m pip install --no-index --find-links ./wheelhouse "ryan-core==26.12.28.
 
 ```python
 from ryan_core.functions.engineering_units import convert_value
-assert convert_value(2500, 'L', 'm³') == 2.5
+
+assert convert_value(2500, "L", "m³") == 2.5
 ```
 
-The base dependencies are loguru, pint>=0.25.2. Install `ryan-core[full]` for all package-managed profiles.
+## Optional features
 
-| Profile | Requirements |
-|---|---|
-| `statistics` | `numpy` |
-| `dataframe` | `pandas` |
-| `dashboard` | `colorama`, `rich`, `typing_extensions>=4.12` |
-| `full` | `ryan-core[statistics,dataframe,dashboard]` |
+| Extra | Adds |
+| --- | --- |
+| `statistics` | NumPy-backed ensemble statistics |
+| `dataframe` | Pandas helpers |
+| `dashboard` | Console dashboards and live progress |
+| `full` | All package-managed extras |
 
-Keep the unit registry and numerical contracts independent of applications. Never put a site-specific path map here. Statistics, data frames and dashboards belong in optional profiles.
+To select an extra, use `ryan-core[full]==26.12.28.1` or replace `full` with the
+extra you need. Ryan Tools installs `[full]` for the specialist packages.
 
-## Validation and ownership
+## Validate the installed wheel
 
-Run `python -m pytest tests` with the full installed wheel and pytest. Use the shared test-data checkout at revision `b7fca6986abb870564452c6ed8f886461e2e8a10` under `tests/test_data` for file discovery tests. Core tests also need psutil. GIS tests may require external GDAL bindings. Native tools are qualified separately. The complete installer, copied wrappers, MCP, embedded initialiser and orchestration remain with Ryan Tools.
+Run these commands from the repository root in a clean environment with the base
+wheel installed.
+
+```console
+python -m pip check
+python -I ci/smoke.py
+```
+
+Install `pytest` and `psutil` alongside the wheel with `[full]`. The file discovery
+tests require the pinned Ryan Tools test data in `tests/test_data`. From the
+repository root, run these commands.
+
+```console
+git clone https://github.com/Chain-Frost/ryan-tools-test-data.git tests/test_data
+git -C tests/test_data checkout --detach b7fca6986abb870564452c6ed8f886461e2e8a10
+python -m pytest -q tests
+```
 
 See [LICENSE](LICENSE) and [NOTICES.md](NOTICES.md) before redistribution.
