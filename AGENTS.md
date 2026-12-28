@@ -4,13 +4,55 @@
 
 - Keep the unit registry, validation and file utilities independent of application configuration and site-specific path mappings.
 - Preserve unit definitions, numerical tolerances, exception behavior and file ordering. Keep statistics, data frames and dashboards behind their existing optional profiles.
-- Run the base smoke test independently of optional dependencies. For file discovery, use the pinned test-data revision documented in the README.
+- Run the base smoke test independently of optional dependencies. For file discovery, use the pinned test-data revision documented below.
 
 ## Shared development requirements
 
 - Write Python 3.11-compatible code. Use built-in generics, explicit units and typed public functions.
-- Keep imports independent of `ryan_library`. Put shared primitives in `ryan_core` and check the Ryan Tools legacy import map when changing an API.
+- Keep imports independent of `ryan_library`. Put shared primitives in `ryan_core`. Ryan Tools owns compatibility shims and full workflows. Check the [API manifest guidance](https://github.com/Chain-Frost/ryan-tools/blob/main/repo-scripts/migration/API.md) and [compatibility map](https://github.com/Chain-Frost/ryan-tools/blob/main/repo-scripts/migration/compatibility-map.tsv) before changing a supported API.
 - Keep diagnostics and provenance. Document changes to invalid-input behavior, output schemas or ordering.
-- Validate the built wheel in clean environments. Run `python -m pip check`, `python -I ci/smoke.py` and the relevant installed-wheel and consumer compatibility tests.
-- Use the checked-in Ruff configuration and run `pyright --project ci/pyrightconfig.json` with the CI typing dependencies. Validate runtime behavior on Windows Python 3.11 and 3.15 and on Linux as configured in CI.
 - Preserve imported history and use squash merges for subsequent pull requests. Publication requires explicit authorization.
+
+## Validate changes
+
+Use the [CI workflow](.github/workflows/ryan-core-ci.yml) for the exact setup and
+dependency pins. From the repository root, run the style and wheel checks.
+
+```console
+ruff check src tests ci
+ruff format --check src tests ci
+python -m build --wheel
+python -m twine check --strict dist/*
+python ci/policy.py ryan-core --wheel
+```
+
+Install the built base wheel in a clean environment and check the installed package.
+
+```console
+python -m pip check
+python -I ci/smoke.py
+```
+
+In a separate clean runtime environment, install the built wheel with `[full]`,
+`pytest` and `psutil`. The runtime suite uses the pinned test-only checkout below for file discovery. Do not include it in installs or wheel contents.
+
+```console
+git clone https://github.com/Chain-Frost/ryan-tools-test-data.git tests/test_data
+git -C tests/test_data checkout --detach b7fca6986abb870564452c6ed8f886461e2e8a10
+```
+
+```console
+python -m pip check
+python -I ci/smoke.py
+python -m pytest -q tests
+```
+
+Run the installed runtime checks on Windows Python 3.11 and 3.15 and Ubuntu
+Python 3.13 as configured in CI. Exercise affected Ryan Tools compatibility
+imports in the installed consumer when changing the supported API.
+
+Run strict typing on Python 3.14. Install the typing dependencies and versions from the workflow’s Strict typing job.
+
+```console
+pyright --project ci/pyrightconfig.json
+```
