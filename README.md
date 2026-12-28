@@ -7,7 +7,7 @@ Unit conversion, validation, file handling, ensemble statistics and process supp
 With Python 3.11–3.15, place the five trial wheels and their third-party dependencies in a local wheelhouse. Select only the features you need. Ryan Tools selects all package-managed features.
 
 ```console
-python -m pip install --no-index --find-links ./wheelhouse "ryan-core==0.0.0.dev0"
+python -m pip install --no-index --find-links ./wheelhouse "ryan-core==26.12.28.1"
 ```
 
 ```python
