@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+[project]
+name = "ryan-engineering-core"
+version = "0.0.0.dev0"
+description = "Unit conversion, validation, file handling, ensemble statistics and process support"
+readme = "README.md"
+license = "SUL-1.0"
+requires-python = ">=3.11"
+dependencies = ["numpy", "pandas", "pint>=0.25.2", "rich", "loguru", "psutil", "colorama", "typing_extensions", "tqdm"]
+[tool.setuptools.packages.find]
+where = ["src"]
+[tool.setuptools.package-data]
+"*" = ["*.json"]
+[tool.pytest.ini_options]
+addopts = "--import-mode=importlib"
+markers = ["slow: optional longer-running integration checks"]
