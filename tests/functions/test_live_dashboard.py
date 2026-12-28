@@ -1,4 +1,4 @@
-"""Tests for ryan_library.functions.live_dashboard."""
+"""Tests for ryan_core.functions.live_dashboard."""
 
 # These unit tests intentionally inspect internal rendering and task state.
 # pyright: reportPrivateUsage=false
@@ -8,7 +8,7 @@ from io import StringIO
 
 from rich.console import Console
 
-from ryan_library.functions import live_dashboard as ld
+from ryan_core.functions import live_dashboard as ld
 
 
 def test_format_duration() -> None:

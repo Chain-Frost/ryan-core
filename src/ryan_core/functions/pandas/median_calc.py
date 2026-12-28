@@ -1,4 +1,4 @@
-# ryan_library\functions\pandas\median_calc.py
+# ryan_core\functions\pandas\median_calc.py
 """Utilities for summarising grouped statistics for POMM and closure reports."""
 
 __lazy_modules__ = ["pandas"]

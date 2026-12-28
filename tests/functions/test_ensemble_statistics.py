@@ -4,7 +4,7 @@ from math import inf, nextafter
 
 import pytest
 
-from ryan_library.functions.ensemble_statistics import Representative, Statistic, summarise_ensemble
+from ryan_core.functions.ensemble_statistics import Representative, Statistic, summarise_ensemble
 
 PEAKS = (0, 2, 3, 4, 5, 15, 16, 17, 18, 19)
 

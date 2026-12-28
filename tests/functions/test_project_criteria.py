@@ -5,7 +5,7 @@ from math import inf, nan, nextafter
 
 import pytest
 
-from ryan_library.functions.project_criteria import Criterion, Observation, assess_project
+from ryan_core.functions.project_criteria import Criterion, Observation, assess_project
 
 RULE = Criterion(
     rule_id="P1",

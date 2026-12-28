@@ -2,7 +2,7 @@
 
 import pytest
 
-from ryan_library.functions.csv_safety import safe_cell
+from ryan_core.functions.csv_safety import safe_cell
 
 
 @pytest.mark.parametrize("value", [None, 0, -22.5, "", "reference A"])

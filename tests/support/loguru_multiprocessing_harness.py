@@ -8,7 +8,7 @@ from pathlib import Path
 
 from loguru import logger
 
-from ryan_library.functions.loguru_helpers import LogQueue, setup_logger, worker_initializer
+from ryan_core.functions.loguru_helpers import LogQueue, setup_logger, worker_initializer
 
 
 def emit_worker_logs(log_queue: LogQueue, raise_exception: bool) -> None:

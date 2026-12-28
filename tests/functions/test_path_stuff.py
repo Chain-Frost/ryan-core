@@ -1,4 +1,4 @@
-"""Tests for ryan_library.functions.path_stuff."""
+"""Tests for ryan_core.functions.path_stuff."""
 
 from __future__ import annotations
 
@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from ryan_library.functions import path_stuff
+from ryan_core.functions import path_stuff
 
 
 @pytest.fixture

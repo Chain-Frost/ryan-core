@@ -5,8 +5,8 @@ from typing import Literal
 import pandas as pd
 import pytest
 
-from ryan_library.functions import ensemble_settings as params
-from ryan_library.functions.pandas.median_calc import (
+from ryan_core.functions import ensemble_settings as params
+from ryan_core.functions.pandas.median_calc import (
     middle_position,
     nearest_mean_position,
     review_closure_events,

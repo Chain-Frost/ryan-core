@@ -12,7 +12,7 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from ryan_library.functions import loguru_helpers
+from ryan_core.functions import loguru_helpers
 
 
 def test_normalize_log_level() -> None:

@@ -9,8 +9,8 @@ from pathlib import Path
 
 from loguru import logger
 
-from ryan_library.functions.live_dashboard import LiveWorkflowDashboard
-from ryan_library.functions.loguru_helpers import LogQueue, setup_logger, worker_initializer
+from ryan_core.functions.live_dashboard import LiveWorkflowDashboard
+from ryan_core.functions.loguru_helpers import LogQueue, setup_logger, worker_initializer
 
 
 def worker(queue: LogQueue) -> None:

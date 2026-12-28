@@ -1,8 +1,8 @@
-"""Unit tests for ryan_library.functions.dataframe_helpers."""
+"""Unit tests for ryan_core.functions.dataframe_helpers."""
 
 import pandas as pd
 
-from ryan_library.functions.dataframe_helpers import (
+from ryan_core.functions.dataframe_helpers import (
     merge_and_sort_data,
     reorder_columns,
     reorder_long_columns,

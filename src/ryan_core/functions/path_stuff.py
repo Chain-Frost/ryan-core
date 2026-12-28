@@ -1,4 +1,4 @@
-# ryan_library/functions/path_stuff.py
+# ryan_core/functions/path_stuff.py
 import json
 import re
 from collections.abc import Iterable

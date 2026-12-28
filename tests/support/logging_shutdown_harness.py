@@ -15,7 +15,7 @@ from unittest.mock import patch
 import psutil
 from loguru import logger
 
-from ryan_library.functions import loguru_helpers
+from ryan_core.functions import loguru_helpers
 
 ITEMS = 4
 RECORDS_PER_ITEM = 100

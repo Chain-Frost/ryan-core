@@ -10,7 +10,7 @@ from pathlib import Path
 
 import pytest
 
-from ryan_library.functions.file_verification import (
+from ryan_core.functions.file_verification import (
     FileSnapshot,
     has_linked_component,
     hash_file,

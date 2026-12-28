@@ -7,7 +7,7 @@ from unittest.mock import ANY, patch
 
 import pytest
 
-from ryan_library.functions import file_publication
+from ryan_core.functions import file_publication
 
 
 @pytest.mark.skipif(os.name == "nt", reason="Windows uses Path.rename directly")

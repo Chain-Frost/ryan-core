@@ -1,4 +1,4 @@
-# ryan_library/functions/loguru_helpers.py
+# ryan_core/functions/loguru_helpers.py
 """Central Loguru configuration for serial and multiprocessing workflows.
 
 Top-level wrappers and orchestrators own configuration. Reusable functions and

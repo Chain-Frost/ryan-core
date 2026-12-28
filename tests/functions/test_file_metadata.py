@@ -10,8 +10,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from ryan_library.functions.file_metadata import FileSizeProbe, format_file_size
-from ryan_library.functions.live_dashboard import LiveWorkflowDashboard
+from ryan_core.functions.file_metadata import FileSizeProbe, format_file_size
+from ryan_core.functions.live_dashboard import LiveWorkflowDashboard
 
 
 def test_file_sizes_include_zero_groups_and_unknown_inputs(tmp_path: Path) -> None:

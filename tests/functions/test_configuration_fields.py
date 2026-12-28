@@ -2,7 +2,7 @@
 
 import pytest
 
-from ryan_library.functions.configuration_fields import (
+from ryan_core.functions.configuration_fields import (
     optional_number,
     reject_unknown,
     require_array,

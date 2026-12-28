@@ -10,7 +10,7 @@ from pathlib import Path
 import pytest
 from loguru import logger
 
-from ryan_library.functions.loguru_helpers import configure_notebook_logging, log_settings, setup_logger
+from ryan_core.functions.loguru_helpers import configure_notebook_logging, log_settings, setup_logger
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 HARNESS = REPO_ROOT / "tests" / "support" / "loguru_multiprocessing_harness.py"

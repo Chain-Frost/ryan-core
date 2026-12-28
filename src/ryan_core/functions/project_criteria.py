@@ -5,7 +5,7 @@ from dataclasses import dataclass
 from math import isfinite
 from typing import Literal
 
-from .hydrology.units import Quantity
+from ryan_core.functions.engineering_units import Quantity
 
 Status = Literal["pass", "fail", "unverified"]
 

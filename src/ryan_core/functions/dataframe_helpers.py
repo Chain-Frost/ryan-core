@@ -1,4 +1,4 @@
-# ryan_library/functions/dataframe_helpers.py
+# ryan_core/functions/dataframe_helpers.py
 
 __lazy_modules__ = ["pandas"]
 

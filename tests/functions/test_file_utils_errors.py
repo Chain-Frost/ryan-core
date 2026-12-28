@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from ryan_library.functions.file_utils import find_files_parallel
+from ryan_core.functions.file_utils import find_files_parallel
 
 
 def _scan(root: Path, *, skip_inaccessible_subdirectories: bool = False) -> list[Path]:

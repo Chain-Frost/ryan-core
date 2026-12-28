@@ -18,8 +18,8 @@ from loguru import logger
 from rich.console import Console, RenderableType
 from rich.live import Live
 
-from ryan_library.functions.live_dashboard import LiveWorkflowDashboard
-from ryan_library.functions.loguru_helpers import configure_serial_logging, forward_standard_logging
+from ryan_core.functions.live_dashboard import LiveWorkflowDashboard
+from ryan_core.functions.loguru_helpers import configure_serial_logging, forward_standard_logging
 
 
 def test_default_file_sink_keeps_info_and_filters_debug(tmp_path: Path) -> None:

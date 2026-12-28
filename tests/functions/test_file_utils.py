@@ -14,7 +14,7 @@ from loguru import logger
 # if str(PROJECT_ROOT) not in sys.path:
 #     sys.path.insert(0, str(PROJECT_ROOT))
 # Import the function to be tested
-from ryan_library.functions.file_utils import ensure_output_directory, find_files_parallel, is_non_zero_file
+from ryan_core.functions.file_utils import ensure_output_directory, find_files_parallel, is_non_zero_file
 
 # TODO this is using the wrong logging - we should be using logru as advised in the repo.
 # Configure logging for tests

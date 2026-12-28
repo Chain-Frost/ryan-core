@@ -2,12 +2,12 @@
 
 import pytest
 
-from ryan_library.functions.engineering_units import (
+from ryan_core.functions.engineering_units import (
     Quantity,
     convert_value,
     is_known_unit,
 )
-from ryan_library.functions.hydrology.units import Quantity as HydrologyQuantity
+from ryan_core.functions.engineering_units import Quantity as HydrologyQuantity
 
 
 def test_shared_quantity_identity() -> None:

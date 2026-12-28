@@ -1,5 +1,5 @@
-# ryan_library/functions/multiprocessing_helpers.py
-"""Multiprocessing helpers for ryan_library."""
+# ryan_core/functions/multiprocessing_helpers.py
+"""Multiprocessing helpers for ryan_core."""
 
 import multiprocessing
 
