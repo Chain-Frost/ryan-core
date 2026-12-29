@@ -2,6 +2,10 @@
 
 Shared engineering units, numeric validation, file discovery, ensemble statistics and process helpers.
 
+[Install](#install-from-pypi) · [Examples](#validate-and-convert-a-discharge) ·
+[Extras](#optional-features) · [Offline install](#install-offline) ·
+[Validation and related projects](#validation-and-related-projects)
+
 ## Install from PyPI
 
 Use Python 3.11 or later. The CI runtime matrix covers Python 3.11, 3.13 and 3.15.
@@ -10,6 +14,10 @@ Use Python 3.11 or later. The CI runtime matrix covers Python 3.11, 3.13 and 3.1
 python -m pip install ryan-core
 ```
 
+See [ryan-core on PyPI](https://pypi.org/project/ryan-core/) for release files and metadata.
+
+## Validate and convert a discharge
+
 The base package installs Pint for engineering conversions and imports it
 only when a conversion needs a different scale. Numeric validation, unit
 recognition, scalar statistics, CSV safety and file fingerprints work
@@ -17,9 +25,11 @@ with the Python standard library alone.
 
 ```python
 from ryan_core.functions.engineering_units import convert_value
+from ryan_core.functions.numeric_validation import strict_finite_float
 
-assert convert_value(2500, "L", "m³") == 2.5
-assert convert_value(1, "cfs", "m³/s") == 0.028316846592
+flow_cfs = strict_finite_float(125, "peak discharge")
+flow_m3s = convert_value(flow_cfs, "cfs", "m³/s")
+print(f"{flow_m3s:.3f} m³/s")  # 3.540 m³/s
 ```
 
 The engineering registry accepts inches and feet, their square units, cubic
@@ -38,10 +48,9 @@ replacing the destination. `include_bom=False` writes plain UTF-8.
 
 ## Scalar ensemble selection
 
-The current source adds an explicit selection policy for reports that compare
-a statistic to the rounded binary64 midpoint of its bracketing observations.
-For example, these two policies produce the same mean but different observed
-peaks.
+For a report that selects an observed peak near an ensemble mean, choose
+the tie policy explicitly. The two policies below produce the same mean
+and select different observed peaks.
 
 ```python
 from ryan_core.functions.ensemble_statistics import summarise_ordered_peaks
@@ -57,9 +66,9 @@ The default uses the arithmetic residual to resolve near ties. The rounded
 policy gives exact hits priority, then compares to the rounded midpoint. It
 also accepts an optional finite `observed_mean` for the same population when
 the statistic is `"mean"`. Supply ascending finite peaks. The rounded policy
-returns the first index at the selected magnitude. PyRORB preserves all
-matching event identities and checks cohort completeness, clocks and units
-separately. This calculation makes no claim about native RORBwin behaviour.
+returns the first index at the selected magnitude. [PyRORB](https://github.com/Chain-Frost/pyrorb)
+preserves all matching event identities and checks cohort completeness, clocks
+and units separately. Native RORBwin behaviour requires separate validation.
 
 ## Optional features
 
@@ -92,9 +101,13 @@ python -m pip install --no-index --find-links ./wheelhouse "ryan-core"
 Add an extra inside the package requirement when needed, for example
 `ryan-core[full]`.
 
-## API and development
+## Validation and related projects
 
-This repository owns the shared primitives used by the specialist packages. The [source API](src/ryan_core/functions/engineering_units.py) uses the `ryan_core` namespace.
+The [unit API](src/ryan_core/functions/engineering_units.py) defines accepted
+aliases and unit families. Keep original units and conversion assumptions in
+engineering records. See the [engineering calculation standard](https://github.com/Chain-Frost/ryan-tools/blob/main/docs/ENGINEERING_CALCULATION_STANDARD.md).
+
+The specialist packages use these shared primitives for their engineering workflows.
 [Ryan Tools](https://github.com/Chain-Frost/ryan-tools) owns full workflows, scripts, MCP integration and
 legacy import compatibility. See the [compatibility map](https://github.com/Chain-Frost/ryan-tools/blob/main/repo-scripts/migration/compatibility-map.tsv)
 for existing imports and their owners.
