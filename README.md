@@ -10,7 +10,14 @@ Use Python 3.11 or later. The CI runtime matrix covers Python 3.11, 3.13 and 3.1
 python -m pip install ryan-core
 ```
 
-See [release 26.12.28.1 on PyPI](https://pypi.org/project/ryan-core/26.12.28.1/) for release files and metadata.
+The base wheel uses the Python standard library for numeric validation,
+unit recognition, scalar statistics, CSV safety and file fingerprints.
+The release on [PyPI](https://pypi.org/project/ryan-core/) may precede
+these changes. When upgrading an application that previously relied
+on Pint or Loguru, request the features it uses.
+
+For conversions that change the scale of a value, install
+`python -m pip install "ryan-core[units]"`.
 
 ```python
 from ryan_core.functions.engineering_units import convert_value
@@ -58,26 +65,24 @@ returns the first index at the selected magnitude. PyRORB preserves all
 matching event identities and checks cohort completeness, clocks and units
 separately. This calculation makes no claim about native RORBwin behaviour.
 
-## Dependencies
-
-The standard install retains Pint for conversions and Loguru for file
-discovery and process helpers. The [wheel smoke test](ci/stdlib_smoke.py)
-exercises numeric validation, unit recognition, ordered scalar statistics
-and file hashing with only the Python standard library available. Unit
-recognition alone does not validate a model's source precision or clock.
-
 ## Optional features
+
+Choose extras for the features you import. A plain install of this source
+version has no mandatory runtime dependencies.
 
 | Extra | Adds |
 | --- | --- |
+| `units` | Pint for scaled conversions with `convert_value` and `Quantity.to` |
+| `logging` | Loguru for file discovery, path utilities, logging and process helpers |
 | `statistics` | NumPy for ensemble percentiles |
-| `dataframe` | Pandas helpers |
-| `dashboard` | Console dashboards and live progress |
+| `dataframe` | Pandas helpers and logging |
+| `dashboard` | Console dashboards, live progress and logging |
 | `full` | All package-managed extras |
 
-For example, install all package-managed features with
-`python -m pip install "ryan-core[full]"`. Choose an individual extra for a
-smaller environment. Ryan Tools installs the `full` profiles.
+For example, install `ryan-core[units,logging]` to retain the former base
+dependencies, or `ryan-core[full]` for the complete package. Ryan Tools
+installs the full profile. The [wheel smoke test](ci/stdlib_smoke.py)
+checks that the base APIs also work without site packages.
 
 ## Install offline
 
@@ -86,11 +91,11 @@ Python version in `wheelhouse`. Provision any native or separately managed
 requirements for the features you use.
 
 ```console
-python -m pip install --no-index --find-links ./wheelhouse "ryan-core==26.12.28.1"
+python -m pip install --no-index --find-links ./wheelhouse ryan-core
 ```
 
 Add an extra inside the package requirement when needed, for example
-`ryan-core[full]==26.12.28.1`.
+`ryan-core[full]`.
 
 ## API and development
 

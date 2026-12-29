@@ -122,7 +122,7 @@ jobs:
           wheels=(dist/*.whl)
           python -m pip install "${wheels[0]}[full]" pytest psutil
           python -m pip check
-          python -I ci/smoke.py
+          python -I ci/smoke.py --full
       - run: python -m pytest -q tests
   typing:
     name: Strict typing

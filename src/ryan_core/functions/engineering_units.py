@@ -81,7 +81,13 @@ _UNITS = {alias: _Unit(family, pint_name) for family, pint_name, aliases in _DEF
 
 @cache
 def _registry() -> "UnitRegistry[Fraction]":
-    from pint import UnitRegistry
+    try:
+        from pint import UnitRegistry
+    except ModuleNotFoundError as exc:
+        if exc.name != "pint":
+            raise
+        msg = "Engineering unit conversions require ryan-core[units]"
+        raise ModuleNotFoundError(msg, name="pint") from exc
 
     # Exact Pint factors preserve results at published calibration limits.
     # Pint accepts Fraction here despite the parameter's inferred float type.
