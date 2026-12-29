@@ -3,7 +3,7 @@ requires = ["setuptools>=77.0.3", "wheel"]
 build-backend = "setuptools.build_meta"
 [project]
 name = "ryan-core"
-version = "26.12.29.1"
+version = "26.12.28.1"
 description = "Unit conversion, validation, file handling, ensemble statistics and process support"
 readme = "README.md"
 license = "SUL-1.0"
