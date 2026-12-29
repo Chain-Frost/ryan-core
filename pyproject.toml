@@ -9,24 +9,24 @@ readme = "README.md"
 license = "SUL-1.0"
 license-files = ["LICENSE", "NOTICES.md"]
 requires-python = ">=3.11"
-dependencies = [
-  "loguru",
-  "pint>=0.25.2",
-]
+dependencies = ["pint>=0.25.2"]
 
 [project.optional-dependencies]
+logging = ["loguru"]
 statistics = [
   "numpy",
 ]
 dataframe = [
+  "ryan-core[logging]",
   "pandas",
 ]
 dashboard = [
+  "ryan-core[logging]",
   "colorama",
   "rich",
   "typing_extensions>=4.12",
 ]
-full = ["ryan-core[statistics,dataframe,dashboard]"]
+full = ["ryan-core[logging,statistics,dataframe,dashboard]"]
 
 [tool.setuptools.packages.find]
 where = ["src"]

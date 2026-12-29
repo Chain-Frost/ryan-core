@@ -3,7 +3,7 @@
 ## Package requirements
 
 - Keep the unit registry, validation and file utilities independent of application configuration and site-specific path mappings.
-- Preserve unit definitions, numerical tolerances, exception behavior and file ordering. Keep statistics, data frames and dashboards behind their existing optional profiles.
+- Preserve unit definitions, numerical tolerances, exception behavior and file ordering. Keep Pint in the base installation and import it only for scaled conversions. Loguru, percentiles, data frames and dashboards have separate extras.
 - Run the base smoke test independently of optional dependencies. For file discovery, use the pinned test-data revision documented below.
 
 ## Shared development requirements
@@ -24,6 +24,7 @@ ruff format --check src tests ci
 python -m build --wheel
 python -m twine check --strict dist/*
 python ci/policy.py ryan-core --wheel
+python -I -S ci/stdlib_smoke.py
 ```
 
 Install the built base wheel in a clean environment and check the installed package.
@@ -43,7 +44,7 @@ git -C tests/test_data checkout --detach b7fca6986abb870564452c6ed8f886461e2e8a1
 
 ```console
 python -m pip check
-python -I ci/smoke.py
+python -I ci/smoke.py --full
 python -m pytest -q tests
 ```
 
