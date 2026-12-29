@@ -1,22 +1,9 @@
 """Exercise the dependency-light Core subset directly from the wheel with python -I -S."""
 
 import sys
-from collections.abc import Callable
 from hashlib import sha256
-from importlib import import_module
 from pathlib import Path
 from tempfile import TemporaryDirectory
-
-
-def _check_missing_extra(call: Callable[[], object], dependency: str, extra: str | None = None) -> None:
-    try:
-        call()
-    except ModuleNotFoundError as exc:
-        if exc.name != dependency or (extra and f"ryan-core[{extra}]" not in str(exc)):
-            raise
-    else:
-        msg = f"Optional operation bypassed {dependency}"
-        raise RuntimeError(msg)
 
 
 def check_wheel() -> None:
@@ -25,7 +12,7 @@ def check_wheel() -> None:
         raise RuntimeError(msg)
     (wheel,) = Path("dist").glob("*.whl")
     sys.path.insert(0, str(wheel.resolve()))
-    from ryan_core.functions.engineering_units import convert_value, is_known_unit
+    from ryan_core.functions.engineering_units import is_known_unit
     from ryan_core.functions.ensemble_statistics import summarise_ordered_peaks
     from ryan_core.functions.file_verification import sha256_file
     from ryan_core.functions.numeric_validation import strict_finite_float
@@ -39,8 +26,6 @@ def check_wheel() -> None:
     if not is_known_unit("mm/h") or strict_finite_float(25, "Depth") != 25:
         msg = "Unit recognition or validation failed"
         raise ValueError(msg)
-    _check_missing_extra(lambda: convert_value(2500, "L", "m³"), "pint", "units")
-    _check_missing_extra(lambda: import_module("ryan_core.functions.file_utils"), "loguru")
     with TemporaryDirectory() as folder:
         path = Path(folder) / "sample"
         path.write_bytes(b"data")

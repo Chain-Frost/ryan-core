@@ -3,7 +3,7 @@
 ## Package requirements
 
 - Keep the unit registry, validation and file utilities independent of application configuration and site-specific path mappings.
-- Preserve unit definitions, numerical tolerances, exception behavior and file ordering. Keep base installation free of third-party requirements. Unit conversion, Loguru, percentiles, data frames and dashboards have separate extras.
+- Preserve unit definitions, numerical tolerances, exception behavior and file ordering. Keep Pint in the base installation and import it only for scaled conversions. Loguru, percentiles, data frames and dashboards have separate extras.
 - Run the base smoke test independently of optional dependencies. For file discovery, use the pinned test-data revision documented below.
 
 ## Shared development requirements

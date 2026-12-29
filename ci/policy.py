@@ -32,7 +32,11 @@ def check(root: Path, name: str, *, wheel: bool, release: bool) -> None:
     package = name.replace("-", "_")
     version = str(project["version"])
     require(project["name"] == name, "unexpected distribution")
-    require(not project.get("dependencies"), "Ryan Core must install without third-party runtime dependencies")
+    dependencies = project.get("dependencies", [])
+    require(
+        len(dependencies) == 1 and re.match(r"pint\b", dependencies[0], re.IGNORECASE) is not None,
+        "Keep Pint as the only direct base runtime dependency",
+    )
     source = root / "src" / package
     require((source / "py.typed").is_file(), "missing typing marker")
     for path in source.rglob("*.py"):
