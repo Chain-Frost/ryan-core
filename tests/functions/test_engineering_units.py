@@ -54,3 +54,11 @@ def test_hydraulic_metadata_labels_support_same_unit_matching(label: str) -> Non
 def test_coefficient_expressions_do_not_enter_the_conversion_registry() -> None:
     with pytest.raises(ValueError, match="Unknown unit"):
         convert_value(1, "m^(1/2)/s", "ft^(1/2)/s")
+
+
+def test_hy8_english_tailwater_slope() -> None:
+    """HY-8 authored channel and side slopes are ratios in both unit systems."""
+    assert Quantity(0.01, "ft/ft").matches_unit("m/m")
+    assert convert_value(0.01, "ft/ft", "percent") == 1
+    with pytest.raises(ValueError, match="Incompatible"):
+        convert_value(0.01, "ft/ft", "ft")

@@ -38,7 +38,7 @@ _DEFINITIONS = (
     ("length", "km", ("km", "kilometer", "kilometre")),
     ("length", "ft", ("ft", "foot", "feet")),
     ("length", "in", ("in", "inch", "inches")),
-    ("ratio", "dimensionless", ("m/m", "fraction", "1")),
+    ("ratio", "dimensionless", ("m/m", "ft/ft", "fraction", "1")),
     ("ratio", "m/km", ("m/km",)),
     ("ratio", "percent", ("%", "percent")),
     ("angle", "degree", ("degree", "deg", "°")),
