@@ -73,8 +73,12 @@ def test_staged_new_output_cleans_up_missing_payload(tmp_path: Path) -> None:
 
 @pytest.mark.parametrize("tree", [False, True], ids=["file", "tree"])
 def test_staged_new_output_cleans_up_after_failure(tmp_path: Path, *, tree: bool) -> None:
-    with pytest.raises(RuntimeError, match="failed validation"), staged_new_output(tmp_path / "result") as stage:
-        _write_payload(stage, tree=tree)
-        message = "failed validation"
-        raise RuntimeError(message)
+    def publish() -> None:
+        with staged_new_output(tmp_path / "result") as stage:
+            _write_payload(stage, tree=tree)
+            message = "failed validation"
+            raise RuntimeError(message)
+
+    with pytest.raises(RuntimeError, match="failed validation"):
+        publish()
     assert not list(tmp_path.iterdir())
