@@ -33,11 +33,44 @@ numbers of the specified type. Both raise `ValueError` for invalid inputs.
 UTF-8 BOM by default. `overwrite=True` stages the full CSV before atomically
 replacing the destination. `include_bom=False` writes plain UTF-8.
 
+## Scalar ensemble selection
+
+The current source adds an explicit selection policy for reports that compare
+a statistic to the rounded binary64 midpoint of its bracketing observations.
+For example, these two policies produce the same mean but different observed
+peaks.
+
+```python
+from ryan_core.functions.ensemble_statistics import summarise_ordered_peaks
+
+peaks = [0.1] * 5 + [0.2] * 5
+standard = summarise_ordered_peaks(peaks, "mean", "nearest_upper")
+rounded = summarise_ordered_peaks(peaks, "mean", "nearest_upper", selection="rounded_midpoint")
+assert standard.selected_value == 0.2
+assert rounded.selected_value == 0.1
+```
+
+The default uses the arithmetic residual to resolve near ties. The rounded
+policy gives exact hits priority, then compares to the rounded midpoint. It
+also accepts an optional finite `observed_mean` for the same population when
+the statistic is `"mean"`. Supply ascending finite peaks. The rounded policy
+returns the first index at the selected magnitude. PyRORB preserves all
+matching event identities and checks cohort completeness, clocks and units
+separately. This calculation makes no claim about native RORBwin behaviour.
+
+## Dependencies
+
+The standard install retains Pint for conversions and Loguru for file
+discovery and process helpers. The [wheel smoke test](ci/stdlib_smoke.py)
+exercises numeric validation, unit recognition, ordered scalar statistics
+and file hashing with only the Python standard library available. Unit
+recognition alone does not validate a model's source precision or clock.
+
 ## Optional features
 
 | Extra | Adds |
 | --- | --- |
-| `statistics` | NumPy-backed ensemble statistics |
+| `statistics` | NumPy for ensemble percentiles |
 | `dataframe` | Pandas helpers |
 | `dashboard` | Console dashboards and live progress |
 | `full` | All package-managed extras |

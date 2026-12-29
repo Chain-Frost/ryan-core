@@ -12,6 +12,9 @@ from math import fsum, isfinite, ulp
 from statistics import fmean
 from typing import Literal, get_args
 
+from ._midpoint import MidpointSummary as _MidpointSummary
+from ._midpoint import midpoint_peaks as _midpoint_peaks
+
 Statistic = Literal[
     "mean",
     "mean_nonzero",
@@ -53,12 +56,7 @@ class EnsembleSummary:
 
     def ranking_value(self, basis: Ranking) -> float:
         """Require an explicit basis before comparing duration bins."""
-        if basis == "statistic":
-            return self.value
-        if basis == "representative" and self.selected_value is not None:
-            return self.selected_value
-        msg = "Ranking requires a valid basis and an adopted event for representative ranking"
-        raise ValueError(msg)
+        return _MidpointSummary(self.value, self.selected_value).ranking_value(basis)
 
 
 def upper_middle_position(row_count: int) -> int:
@@ -252,12 +250,44 @@ def summarise_ordered_peaks(
     ordered: list[float],
     statistic: Literal["mean", "median", "median_lower", "median_upper"],
     representative: Representative,
+    *,
+    selection: Literal["standard", "rounded_midpoint"] = "standard",
+    observed_mean: float | None = None,
 ) -> EnsembleSummary:
-    """Summarise already validated finite peak groups without repeating population preparation."""
+    """Summarise finite ascending peak groups.
+
+    The standard policy expects previously validated peaks and resolves nearest
+    mean ties using the arithmetic residual. The explicit rounded_midpoint policy
+    compares the reported scalar to the rounded midpoint and accepts a previously
+    computed mean. It returns the first index at the selected value. Retain all
+    matching source events separately if identities matter.
+    """
     if not ordered:
         msg = "No contributing observations"
         raise ValueError(msg)
-    return _summarise_ordered(ordered, statistic, representative)
+    if selection == "standard" and observed_mean is None:
+        return _summarise_ordered(ordered, statistic, representative)
+    if selection != "rounded_midpoint":
+        msg = "Expected standard selection or rounded_midpoint for an observed mean"
+        raise ValueError(msg)
+    if representative == "nearest":
+        msg = "Rounded midpoint selection requires an explicit tie policy"
+        raise ValueError(msg)
+    result = _midpoint_peaks(ordered, statistic, representative, observed_mean=observed_mean)
+    position = None if result.selected_value is None else bisect_left(ordered, result.selected_value)
+    return EnsembleSummary(
+        statistic,
+        result.value,
+        representative,
+        position,
+        result.selected_value,
+        len(ordered),
+        0,
+        None,
+        False,
+        "reject",
+        None,
+    )
 
 
 def _summarise_ordered(

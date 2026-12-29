@@ -24,6 +24,7 @@ ruff format --check src tests ci
 python -m build --wheel
 python -m twine check --strict dist/*
 python ci/policy.py ryan-core --wheel
+python -I -S ci/stdlib_smoke.py
 ```
 
 Install the built base wheel in a clean environment and check the installed package.

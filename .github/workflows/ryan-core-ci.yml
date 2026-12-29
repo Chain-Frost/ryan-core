@@ -58,6 +58,7 @@ jobs:
           python -m build --wheel
           python -m twine check --strict dist/*
           python ci/policy.py ryan-core --wheel
+          python -I -S ci/stdlib_smoke.py
       - uses: actions/upload-artifact@v7
         with:
           name: ryan-core-${{ github.sha }}

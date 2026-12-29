@@ -1,11 +1,17 @@
 """Strict numeric validation and coercion shared by engineering data models."""
 
 from math import isfinite
+from typing import TypeGuard as _TypeGuard
+
+
+def _is_real_number(value: object) -> _TypeGuard[int | float]:
+    """Accept model magnitudes without treating a boolean flag as an integer."""
+    return isinstance(value, (int, float)) and not isinstance(value, bool)
 
 
 def strict_finite_float(value: object, name: str) -> float:
     """Return a finite float from an int or float, excluding booleans."""
-    if isinstance(value, bool) or not isinstance(value, (int, float)):
+    if not _is_real_number(value):
         msg = f"{name} must be a finite real number."
         raise ValueError(msg)
     try:
