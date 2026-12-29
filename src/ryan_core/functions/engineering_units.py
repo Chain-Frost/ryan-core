@@ -1,8 +1,8 @@
 """Pint-backed validation and conversion for supported engineering units.
 
 Annual mean rainfall and event intensity have separate unit families. Source
-probability conventions, coordinate datums and equation coefficients do not
-participate in unit conversion.
+probability conventions and coordinate datums do not participate in unit
+conversion. Selected hydraulic units are recognized for metadata only.
 """
 
 from dataclasses import dataclass, field
@@ -18,7 +18,7 @@ if TYPE_CHECKING:
 @dataclass(frozen=True)
 class _Unit:
     family: str
-    pint_name: str
+    pint_name: str | None
 
 
 # Only declared engineering labels enter the conversion registry.
@@ -30,10 +30,14 @@ _DEFINITIONS = (
         "km**2",
         ("km²", "km2", "km^2", "km**2", "square kilometer", "square kilometre"),
     ),
+    ("area", "ft**2", ("ft²", "ft2", "ft^2", "ft**2", "square foot", "square feet")),
+    ("area", "in**2", ("in²", "in2", "in^2", "in**2", "square inch", "square inches")),
     ("length", "mm", ("mm", "millimeter", "millimetre")),
     ("length", "cm", ("cm", "centimeter", "centimetre")),
     ("length", "m", ("m", "meter", "metre")),
     ("length", "km", ("km", "kilometer", "kilometre")),
+    ("length", "ft", ("ft", "foot", "feet")),
+    ("length", "in", ("in", "inch", "inches")),
     ("ratio", "dimensionless", ("m/m", "fraction", "1")),
     ("ratio", "m/km", ("m/km",)),
     ("ratio", "percent", ("%", "percent")),
@@ -54,18 +58,23 @@ _DEFINITIONS = (
     ("time", "h", ("h", "hr", "hour")),
     ("velocity", "m/s", ("m/s", "meter/second", "metre/second")),
     ("velocity", "km/h", ("km/h", "km/hr", "kilometer/hour", "kilometre/hour")),
+    ("velocity", "ft/s", ("ft/s", "fps", "foot/second", "feet/second")),
     ("intensity", "mm/h", ("mm/h", "mm/hr", "millimeter/hour", "millimetre/hour")),
     ("intensity", "mm/min", ("mm/min", "millimeter/minute", "millimetre/minute")),
     ("intensity", "mm/s", ("mm/s", "millimeter/second", "millimetre/second")),
     (
         "flow",
         "m**3/s",
-        ("m³/s", "m3/s", "m^3/s", "m**3/s", "cubic meter/second", "cubic metre/second"),
+        ("m³/s", "m3/s", "m^3/s", "m**3/s", "cms", "cubic meter/second", "cubic metre/second"),
     ),
+    ("flow", "ft**3/s", ("ft³/s", "ft3/s", "ft^3/s", "ft**3/s", "cfs", "cubic foot/second", "cubic feet/second")),
     ("flow", "L/s", ("L/s", "liter/second", "litre/second")),
     ("volume", "m**3", ("m³", "m3", "m^3", "m**3", "cubic meter", "cubic metre")),
     ("volume", "L", ("L", "liter", "litre")),
     ("unit_discharge", "m**2/s", ("m²/s", "m2/s", "m^2/s", "m**2/s")),
+    ("manning_roughness", None, ("s/m^(1/3)",)),
+    ("weir_discharge_coefficient", None, ("m^(1/2)/s",)),
+    ("hydraulic_section_factor", None, ("m^(8/3)",)),
 )
 _UNITS = {alias: _Unit(family, pint_name) for family, pint_name, aliases in _DEFINITIONS for alias in aliases}
 
@@ -108,17 +117,21 @@ def _known_unit(unit: object) -> _Unit | None:
 
 
 def is_known_unit(unit: object) -> bool:
-    """Return whether an explicit label belongs to the supported engineering registry."""
+    """Return whether a label is recognized for engineering conversion or metadata."""
     return _known_unit(unit) is not None
 
 
 def convert_value(value: float, source: str, target: str) -> float:
     """Convert a finite number between explicit compatible units.
 
-    Raise ValueError for invalid magnitudes, unknown units or incompatible
-    units. Pint computes the conversion exactly before rounding to float.
+    Raise ValueError for invalid magnitudes, unknown or incompatible units,
+    or hydraulic metadata labels. Pint computes the conversion exactly
+    before rounding to float.
     """
     source_unit, target_unit = _compatible_units(source, target)
+    if source_unit.pint_name is None or target_unit.pint_name is None:
+        msg = f"Conversion is unavailable for hydraulic metadata units {source!r} and {target!r}"
+        raise ValueError(msg)
     number = _finite_number(value)
     if number is None:
         msg = "Unit conversion requires a finite numeric value"

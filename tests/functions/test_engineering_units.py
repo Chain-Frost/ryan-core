@@ -23,3 +23,34 @@ def test_storage_volume_and_unit_discharge() -> None:
         convert_value(1, "m³/s", "m²/s")
     with pytest.raises(ValueError, match="Incompatible"):
         convert_value(1, "m²/s", "m²")
+
+
+@pytest.mark.parametrize(
+    ("source", "target", "expected"),
+    [
+        ("feet", "m", 0.3048),
+        ("in", "mm", 25.4),
+        ("ft²", "m2", 0.09290304),
+        ("in2", "m2", 0.00064516),
+        ("cfs", "cms", 0.028316846592),
+        ("ft3/s", "m³/s", 0.028316846592),
+        ("fps", "m/s", 0.3048),
+    ],
+)
+def test_imperial_conversions(source: str, target: str, expected: float) -> None:
+    assert convert_value(1, source, target) == expected
+    assert convert_value(expected, target, source) == 1
+
+
+@pytest.mark.parametrize("label", ["s/m^(1/3)", "m^(1/2)/s", "m^(8/3)"])
+def test_hydraulic_metadata_labels_support_same_unit_matching(label: str) -> None:
+    assert is_known_unit(label)
+    assert Quantity(1, label).value_in(label) == 1
+    assert Quantity(1, label).value_in("1") is None
+    with pytest.raises(ValueError, match="metadata"):
+        convert_value(0, label, label)
+
+
+def test_coefficient_expressions_do_not_enter_the_conversion_registry() -> None:
+    with pytest.raises(ValueError, match="Unknown unit"):
+        convert_value(1, "m^(1/2)/s", "ft^(1/2)/s")

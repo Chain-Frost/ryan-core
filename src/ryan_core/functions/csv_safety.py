@@ -7,6 +7,7 @@ from collections import Counter
 from collections.abc import Iterable, Iterator, Mapping
 from math import isfinite
 from pathlib import Path
+from tempfile import TemporaryDirectory as _TemporaryDirectory
 
 _SIGNED_NUMBER = re.compile(r"[+-](?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?")
 
@@ -69,9 +70,36 @@ def write_safe_csv(
     rows: Iterable[Mapping[str, object]],
     *,
     allow_signed_numeric_text: bool = False,
+    overwrite: bool = False,
+    include_bom: bool = True,
 ) -> None:
-    """Create a new analyst-facing UTF-8 CSV, escaping each data cell."""
-    with path.open("x", encoding="utf-8-sig", newline="") as stream:
+    """Write an analyst-facing UTF-8 CSV, escaping each data cell.
+
+    By default, create the file exclusively and include a UTF-8 BOM. With
+    overwrite enabled, stage the complete CSV beside the destination and
+    atomically replace the destination or create it if absent.
+    """
+    encoding = "utf-8-sig" if include_bom else "utf-8"
+    if not overwrite:
+        _write_exclusive(path, fields, rows, encoding, allow_signed_numeric_text=allow_signed_numeric_text)
+        return
+
+    destination = path.absolute()
+    with _TemporaryDirectory(prefix=".ryan-stage-", dir=destination.parent) as temporary:
+        staged = Path(temporary) / "payload.csv"
+        _write_exclusive(staged, fields, rows, encoding, allow_signed_numeric_text=allow_signed_numeric_text)
+        staged.replace(destination)
+
+
+def _write_exclusive(
+    path: Path,
+    fields: Iterable[str],
+    rows: Iterable[Mapping[str, object]],
+    encoding: str,
+    *,
+    allow_signed_numeric_text: bool,
+) -> None:
+    with path.open("x", encoding=encoding, newline="") as stream:
         writer = csv.DictWriter(stream, fieldnames=list(fields))
         writer.writeheader()
         writer.writerows(
