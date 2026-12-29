@@ -86,7 +86,7 @@ Python version in `wheelhouse`. Provision any native or separately managed
 requirements for the features you use.
 
 ```console
-python -m pip install --no-index --find-links ./wheelhouse ryan-core
+python -m pip install --no-index --find-links ./wheelhouse "ryan-core"
 ```
 
 Add an extra inside the package requirement when needed, for example
