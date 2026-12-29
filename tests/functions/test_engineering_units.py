@@ -1,9 +1,12 @@
 """Shared unit families and compatibility imports."""
 
+from fractions import Fraction
+
 import pytest
 
 from ryan_core.functions.engineering_units import (
     Quantity,
+    convert_exact,
     convert_value,
     is_known_unit,
 )
@@ -62,3 +65,18 @@ def test_hy8_english_tailwater_slope() -> None:
     assert convert_value(0.01, "ft/ft", "percent") == 1
     with pytest.raises(ValueError, match="Incompatible"):
         convert_value(0.01, "ft/ft", "ft")
+
+
+def test_precise_rainfall_and_clocks() -> None:
+    assert convert_exact(Fraction(1, 3), "mm km²", "m³") == Fraction(1000, 3)
+    assert convert_exact(Fraction(1), "mm km2", "L") == 1_000_000
+    assert convert_exact(Fraction(1), "inch", "mm") == Fraction(127, 5)
+    assert convert_exact(Fraction(1, 3600), "h", "second") == 1
+    assert convert_exact(Fraction(1), "mm/h", "mm/s") == Fraction(1, 3600)
+    assert convert_exact(Fraction(1), "ha", "km²") == Fraction(1, 100)
+    assert convert_exact(Fraction(1), "%", "dimensionless") == Fraction(1, 100)
+    with pytest.raises(ValueError, match="Incompatible"):
+        convert_exact(Fraction(0), "mm", "s")
+    for value, source, target in [(1e308, "km", "mm"), (5e-324, "mm", "m")]:
+        with pytest.raises(ValueError, match="out of range"):
+            convert_value(value, source, target)

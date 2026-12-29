@@ -38,7 +38,7 @@ _DEFINITIONS = (
     ("length", "km", ("km", "kilometer", "kilometre")),
     ("length", "ft", ("ft", "foot", "feet")),
     ("length", "in", ("in", "inch", "inches")),
-    ("ratio", "dimensionless", ("m/m", "ft/ft", "fraction", "1")),
+    ("ratio", "dimensionless", ("dimensionless", "m/m", "ft/ft", "fraction", "1")),
     ("ratio", "m/km", ("m/km",)),
     ("ratio", "percent", ("%", "percent")),
     ("angle", "degree", ("degree", "deg", "°")),
@@ -70,6 +70,7 @@ _DEFINITIONS = (
     ("flow", "ft**3/s", ("ft³/s", "ft3/s", "ft^3/s", "ft**3/s", "cfs", "cubic foot/second", "cubic feet/second")),
     ("flow", "L/s", ("L/s", "liter/second", "litre/second")),
     ("volume", "m**3", ("m³", "m3", "m^3", "m**3", "cubic meter", "cubic metre")),
+    ("volume", "mm * km**2", ("mm km²", "mm km2")),
     ("volume", "L", ("L", "liter", "litre")),
     ("unit_discharge", "m**2/s", ("m²/s", "m2/s", "m^2/s", "m**2/s")),
     ("manning_roughness", None, ("s/m^(1/3)",)),
@@ -121,6 +122,29 @@ def is_known_unit(unit: object) -> bool:
     return _known_unit(unit) is not None
 
 
+@cache
+def _scale(start: str, end: str) -> Fraction:
+    return _registry().convert(Fraction(1), start, end)  # pyright: ignore[reportUnknownMemberType]
+
+
+def _factor(source: str, target: str) -> Fraction:
+    source_unit, target_unit = _compatible_units(source, target)
+    if source_unit.pint_name is None or target_unit.pint_name is None:
+        msg = f"Conversion is unavailable for hydraulic metadata units {source!r} and {target!r}"
+        raise ValueError(msg)
+    if source_unit == target_unit:
+        return Fraction(1)
+    return _scale(source_unit.pint_name, target_unit.pint_name)
+
+
+def convert_exact(value: Fraction, source: str, target: str) -> Fraction:
+    """Convert an exact magnitude between approved multiplicative engineering units."""
+    if not isinstance(value, Fraction):  # pyright: ignore[reportUnnecessaryIsInstance]  # Validate untyped callers.
+        msg = "Exact conversion requires a Fraction"
+        raise TypeError(msg)
+    return value * _factor(source, target)
+
+
 def convert_value(value: float, source: str, target: str) -> float:
     """Convert a finite number between explicit compatible units.
 
@@ -128,20 +152,14 @@ def convert_value(value: float, source: str, target: str) -> float:
     or hydraulic metadata labels. Pint computes the conversion exactly
     before rounding to float.
     """
-    source_unit, target_unit = _compatible_units(source, target)
-    if source_unit.pint_name is None or target_unit.pint_name is None:
-        msg = f"Conversion is unavailable for hydraulic metadata units {source!r} and {target!r}"
-        raise ValueError(msg)
+    factor = _factor(source, target)
     number = _finite_number(value)
     if number is None:
         msg = "Unit conversion requires a finite numeric value"
         raise ValueError(msg)
-    if source_unit == target_unit or number == 0:
+    if factor == 1 or number == 0:
         return number
-    # Pint's context keyword arguments are untyped.
-    converted = _registry().convert(  # pyright: ignore[reportUnknownMemberType]
-        Fraction(str(number)), source_unit.pint_name, target_unit.pint_name
-    )
+    converted = Fraction(str(number)) * factor
     try:
         result = float(converted)
     except OverflowError as exc:
