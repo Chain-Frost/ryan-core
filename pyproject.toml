@@ -33,5 +33,7 @@ where = ["src"]
 [tool.setuptools.package-data]
 "*" = ["*.json"]
 [tool.pytest.ini_options]
+# Preserve the dashboard benchmark record_property in the JUnit artifact.
+junit_family = "xunit1"
 addopts = "--import-mode=importlib --strict-markers -rs"
 markers = ["slow: optional longer-running integration checks"]

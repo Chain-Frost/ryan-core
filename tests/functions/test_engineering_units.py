@@ -1,4 +1,4 @@
-"""Shared unit families and compatibility imports."""
+"""Shared engineering unit families and conversion contracts."""
 
 from fractions import Fraction
 
@@ -10,11 +10,6 @@ from ryan_core.functions.engineering_units import (
     convert_value,
     is_known_unit,
 )
-from ryan_core.functions.engineering_units import Quantity as HydrologyQuantity
-
-
-def test_shared_quantity_identity() -> None:
-    assert Quantity is HydrologyQuantity
 
 
 def test_storage_volume_and_unit_discharge() -> None:
