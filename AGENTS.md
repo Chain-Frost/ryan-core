@@ -35,7 +35,7 @@ python -I ci/smoke.py
 ```
 
 In a separate clean runtime environment, install the built wheel with `[full]`,
-`pytest` and `psutil`. The runtime suite uses the pinned test-only checkout below for file discovery. Do not include it in installs or wheel contents.
+`pytest`, `hypothesis` and `psutil`. The runtime suite uses the pinned test-only checkout below for file discovery. Do not include it in installs or wheel contents.
 
 ```console
 git clone https://github.com/Chain-Frost/ryan-tools-test-data.git tests/test_data
