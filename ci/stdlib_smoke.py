@@ -12,10 +12,10 @@ def check_wheel() -> None:
         raise RuntimeError(msg)
     (wheel,) = Path("dist").glob("*.whl")
     sys.path.insert(0, str(wheel.resolve()))
-    from ryan_core.functions.engineering_units import is_known_unit
-    from ryan_core.functions.ensemble_statistics import summarise_ordered_peaks
     from ryan_core.functions.file_verification import sha256_file
     from ryan_core.functions.numeric_validation import strict_finite_float
+    from ryan_core.statistics import summarise_ordered_peaks
+    from ryan_core.units import is_known_unit
 
     peaks = [0.1] * 5 + [0.2] * 5
     standard = summarise_ordered_peaks(peaks, "mean", "nearest_upper")
