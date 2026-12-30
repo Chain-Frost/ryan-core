@@ -44,4 +44,10 @@ modules = [
   "ryan_core.functions.ensemble_statistics",
   "ryan_core.functions.numeric_validation",
   "ryan_core.functions.pandas.median_calc",
+  "ryan_core.functions.ensemble_settings",
+]
+methods = [
+  "ryan_core.functions.ensemble_settings.Policy.summarise",
+  "ryan_core.functions.ensemble_settings.Policy.summarise_ordered",
+  "ryan_core.functions.ensemble_settings.Policy.describe",
 ]
