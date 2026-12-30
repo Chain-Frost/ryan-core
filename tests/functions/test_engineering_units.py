@@ -62,6 +62,15 @@ def test_hy8_english_tailwater_slope() -> None:
         convert_value(0.01, "ft/ft", "ft")
 
 
+def test_annual_rainfall_scales_within_its_own_unit_family() -> None:
+    annual_depth = Fraction(51, 40)
+    assert convert_exact(annual_depth, "m/year", "mm/yr") == 1275
+    with pytest.raises(ValueError, match="Incompatible"):
+        convert_exact(annual_depth, "m/year", "mm/h")
+    with pytest.raises(ValueError, match="Incompatible"):
+        convert_value(1, "mm/h", "mm/year")
+
+
 def test_precise_rainfall_and_clocks() -> None:
     assert convert_exact(Fraction(1, 3), "mm km²", "m³") == Fraction(1000, 3)
     assert convert_exact(Fraction(1), "mm km2", "L") == 1_000_000
