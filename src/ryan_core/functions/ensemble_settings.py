@@ -91,12 +91,44 @@ TP_HELP = (
 
 
 def tp_statistic(value: str) -> _TPText:
-    """Validate the setting and pass canonical text to the annualisation library."""
+    """Validate the setting for temporal pattern aggregation for annualisation.
+
+    Parameters
+    ----------
+    value : str
+        Product option, ignoring surrounding whitespace and letter case.
+
+    Returns
+    -------
+    str
+        Corresponding enum value for the downstream calculation.
+
+    Raises
+    ------
+    ValueError
+        Unsupported option.
+    """
     return TP(value).value
 
 
 def raster_mean(value: str) -> _RasterText:
-    """Validate the setting and pass canonical text to the raster library."""
+    """Validate the setting for raster mean and source selection.
+
+    Parameters
+    ----------
+    value : str
+        Product option, ignoring surrounding whitespace and letter case.
+
+    Returns
+    -------
+    str
+        Corresponding enum value for the downstream calculation.
+
+    Raises
+    ------
+    ValueError
+        Unsupported option.
+    """
     return RASTER(value).value
 
 
@@ -147,20 +179,62 @@ class Policy:
     critical_ranking: RANK
 
     def __post_init__(self) -> None:
+        """Require an adopted event for representative ranking."""
         if self.representative == REP.NONE and self.critical_ranking == RANK.REPRESENTATIVE:
             msg = "Cannot rank by representative with representative=none. Use critical_ranking=statistic."
             raise ValueError(msg)
 
     def summarise(self, values: Sequence[float]) -> EnsembleSummary:
-        """Summarise finite contributors in stable source order."""
+        """Summarise an unweighted group in source order.
+
+        Parameters
+        ----------
+        values : sequence of float
+            Finite observations in a common unit. Zeroes contribute.
+
+        Returns
+        -------
+        EnsembleSummary
+            Statistic and optional adopted value in the source unit. The
+            selected index refers to the supplied sequence.
+
+        Raises
+        ------
+        ValueError
+            Empty population or invalid observations.
+        """
         return summarise_ensemble(values, statistic=self.statistic.value, representative=self.representative.value)
 
     def summarise_ordered(self, values: list[float]) -> EnsembleSummary:
-        """Use a peak group's already validated, finite, ascending values in stable source order."""
+        """Summarise a group already sorted by increasing magnitude.
+
+        Parameters
+        ----------
+        values : list of float
+            Caller-validated finite observations in a common unit. Preserve
+            source order among equal values before calling.
+
+        Returns
+        -------
+        EnsembleSummary
+            Statistic and optional adopted value in source units. The index
+            refers to the sorted list, so retain the corresponding run IDs.
+
+        Raises
+        ------
+        ValueError
+            Empty population or a nonfinite calculated statistic.
+        """
         return summarise_ordered_peaks(values, self.statistic.value, self.representative.value)
 
     def describe(self) -> str:
-        """Record the resolved choices including implicit defaults."""
+        """Describe the resolved choices for report provenance.
+
+        Returns
+        -------
+        str
+            Statistic, representative and ranking including applied defaults.
+        """
         return f"statistic={self.statistic}, representative={self.representative}, critical_ranking={self.critical_ranking}"
 
 
@@ -173,7 +247,41 @@ def policy(
     default_representative: str,
     default_ranking: str = "statistic",
 ) -> Policy:
-    """Resolve omitted choices from the product preset. Explicit 'none' disables event selection."""
+    """Resolve a statistic, adopted event and critical duration ranking.
+
+    Parameters
+    ----------
+    statistic : str, optional
+        Mean, midpoint median or observed lower or upper median.
+    representative : str, optional
+        Event selection rule. The string "none" disables adoption.
+    critical_ranking : str, optional
+        Rank durations by the statistic or the adopted value. If omitted,
+        use statistic ranking when adoption is disabled.
+    default_statistic : str
+        Product preset when statistic is None.
+    default_representative : str
+        Product preset when representative is None.
+    default_ranking : str, optional
+        Product ranking when an event is selected and no ranking was given.
+
+    Returns
+    -------
+    Policy
+        Validated choices without any change to the source observations.
+
+    Raises
+    ------
+    ValueError
+        Unknown setting or representative ranking without an adopted event.
+
+    Examples
+    --------
+    >>> choice = policy(default_statistic="mean", default_representative="nearest_lower")
+    >>> summary = choice.summarise([8.0, 0.0])
+    >>> summary.value, summary.selected_value, summary.index
+    (4.0, 0.0, 1)
+    """
     stat = STAT(default_statistic if statistic is None else statistic)
     rep = REP(default_representative if representative is None else representative)
     if critical_ranking is None:
@@ -182,14 +290,26 @@ def policy(
 
 
 def add_selection_arguments(parser: ArgumentParser) -> None:
-    """Register the same opt-in overrides across storm products."""
+    """Register single-policy overrides.
+
+    Parameters
+    ----------
+    parser : argparse.ArgumentParser
+        Parser updated in place before command-line parsing.
+    """
     parser.add_argument("--statistic", type=STAT, choices=list(STAT), help=STAT_HELP)
     parser.add_argument("--representative", type=REP, choices=list(REP), help=REP_HELP)
     parser.add_argument("--critical-ranking", type=RANK, choices=list(RANK), help=RANK_HELP)
 
 
 def add_comparison_argument(parser: ArgumentParser) -> None:
-    """Register named selections that use the same input population."""
+    """Register repeatable named selections over the same population.
+
+    Parameters
+    ----------
+    parser : argparse.ArgumentParser
+        Parser updated in place before command-line parsing.
+    """
     parser.add_argument(
         "--selection",
         nargs=4,
@@ -205,7 +325,29 @@ def comparison_policies(
     *,
     single_override: bool,
 ) -> dict[str, Policy]:
-    """Resolve editable or repeatable CLI selections before discovering inputs."""
+    """Resolve named comparisons before discovering source runs.
+
+    Parameters
+    ----------
+    configured : sequence of sequences of str
+        Editable rows of name, statistic, representative and ranking.
+    override : sequence of sequences of str, optional
+        Explicit rows replacing the entire configured list. None keeps it.
+    single_override : bool
+        Suppress configured comparisons for a single-policy override.
+
+    Returns
+    -------
+    dict of str to Policy
+        Policies in request order by stripped name. Empty for a single
+        selection or when no rows are supplied.
+
+    Raises
+    ------
+    ValueError
+        Mixed command-line modes, malformed rows, empty names, names that
+        coincide after case folding or incompatible choices.
+    """
     if single_override:
         if override:
             msg = "Use --selection or the single-selection options in a command."

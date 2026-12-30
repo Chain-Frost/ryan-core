@@ -109,7 +109,7 @@ convention = "numpy"
 
 [lint.per-file-ignores]
 # Match the scientific modules selected in pyproject.toml.
-"!{src/ryan_core/functions/engineering_units.py,src/ryan_core/functions/ensemble_statistics.py,src/ryan_core/functions/numeric_validation.py,src/ryan_core/functions/pandas/median_calc.py}" = ["D"]
+"!{src/ryan_core/functions/ensemble_settings.py,src/ryan_core/functions/engineering_units.py,src/ryan_core/functions/ensemble_statistics.py,src/ryan_core/functions/numeric_validation.py,src/ryan_core/functions/pandas/median_calc.py}" = ["D"]
 "tests/**/*.py" = ["A", "E402", "INP001", "N", "S101", "S108", "SLF001"]
 "src/ryan_core/functions/pandas/median_calc.py" = ["N806"]
 "src/ryan_core/functions/dashboard_workflow.py" = ["BLE001", "PLW0603"]
