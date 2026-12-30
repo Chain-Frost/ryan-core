@@ -118,7 +118,18 @@ def _known_unit(unit: object) -> _Unit | None:
 
 
 def is_known_unit(unit: object) -> bool:
-    """Return whether a label is recognized for engineering conversion or metadata."""
+    """Check whether a label belongs to the engineering unit registry.
+
+    Parameters
+    ----------
+    unit : object
+        Candidate label. Text must match a registered spelling exactly.
+
+    Returns
+    -------
+    bool
+        True for a registered conversion or metadata label.
+    """
     return _known_unit(unit) is not None
 
 
@@ -138,7 +149,35 @@ def _factor(source: str, target: str) -> Fraction:
 
 
 def convert_exact(value: Fraction, source: str, target: str) -> Fraction:
-    """Convert an exact magnitude between approved multiplicative engineering units."""
+    """Convert a rational magnitude using an exact multiplicative scale factor.
+
+    Parameters
+    ----------
+    value : fractions.Fraction
+        Magnitude in the source unit.
+    source : str
+        Registered label for the input unit.
+    target : str
+        Registered label for an output unit in the same family.
+
+    Returns
+    -------
+    fractions.Fraction
+        Exact magnitude in the target unit.
+
+    Raises
+    ------
+    TypeError
+        If the input magnitude is a different type.
+    ValueError
+        If either label is invalid, the families differ, or a unit is for
+        hydraulic metadata only.
+
+    Examples
+    --------
+    >>> convert_exact(Fraction(1), "ft", "m") == Fraction(381, 1250)
+    True
+    """
     if not isinstance(value, Fraction):  # pyright: ignore[reportUnnecessaryIsInstance]  # Validate untyped callers.
         msg = "Exact conversion requires a Fraction"
         raise TypeError(msg)
@@ -146,11 +185,36 @@ def convert_exact(value: Fraction, source: str, target: str) -> Fraction:
 
 
 def convert_value(value: float, source: str, target: str) -> float:
-    """Convert a finite number between explicit compatible units.
+    """Convert a finite magnitude between compatible engineering units.
 
-    Raise ValueError for invalid magnitudes, unknown or incompatible units,
-    or hydraulic metadata labels. Pint computes the conversion exactly
-    before rounding to float.
+    Parameters
+    ----------
+    value : int or float
+        Finite magnitude in the source unit. Boolean values are invalid.
+    source : str
+        Registered label for the input unit.
+    target : str
+        Registered label for an output unit in the same family.
+
+    Returns
+    -------
+    int or float
+        Magnitude in the target unit. Unit-scale and zero conversions
+        preserve the input value. An integer input with an integral
+        converted result yields an integer.
+
+    Raises
+    ------
+    ValueError
+        If a magnitude is invalid, a scaled result overflows or rounds to
+        zero from a nonzero value, or the labels are invalid, incompatible,
+        or restricted to hydraulic metadata.
+
+    Notes
+    -----
+    Scaled conversions use the decimal spelling of the magnitude and an
+    exact Pint factor before rounding to floating point. Annual rainfall
+    and event intensity use separate families.
     """
     factor = _factor(source, target)
     number = _finite_number(value)
@@ -175,10 +239,19 @@ def convert_value(value: float, source: str, target: str) -> float:
 
 @dataclass(frozen=True)
 class Quantity:
-    """A declared magnitude and unit, with optional provenance from conversion.
+    """Store a declared magnitude, unit and optional source declaration.
 
     Construction retains invalid declarations for workflows that report held
-    inputs. Call to() explicitly when a method requires a different scale.
+    inputs. Use ``to`` when a method requires a different scale.
+
+    Parameters
+    ----------
+    value : object
+        Declared magnitude, retained as supplied.
+    unit : str
+        Declared unit label, retained as supplied.
+    supplied : Quantity or None, optional
+        Initial declaration when this quantity records a conversion.
     """
 
     value: object
@@ -186,7 +259,24 @@ class Quantity:
     supplied: "Quantity | None" = field(default=None, repr=False, compare=False, kw_only=True)
 
     def to(self, unit: str) -> "Quantity":
-        """Return a converted quantity with the initial declaration preserved."""
+        """Convert the quantity and preserve its initial declaration.
+
+        Parameters
+        ----------
+        unit : str
+            Registered target unit label in the same family.
+
+        Returns
+        -------
+        Quantity
+            Magnitude in the target unit with original declaration recorded
+            in ``supplied``. An identical target label returns this instance.
+
+        Raises
+        ------
+        ValueError
+            If the magnitude or conversion is invalid. See ``convert_value``.
+        """
         number = _finite_number(self.value)
         if number is None:
             msg = "Unit conversion requires a finite numeric value"
@@ -197,12 +287,36 @@ class Quantity:
         return Quantity(value, unit, supplied=self.supplied or self)
 
     def matches_unit(self, unit: str) -> bool:
-        """Return whether both labels describe the same unit at the same scale."""
+        """Check whether two registered labels describe the same unit and scale.
+
+        Parameters
+        ----------
+        unit : str
+            Expected unit label.
+
+        Returns
+        -------
+        bool
+            True when both labels resolve to the same unit, including
+            hydraulic metadata units. The magnitude does not affect the check.
+        """
         source_unit = _known_unit(self.unit)
         return source_unit is not None and source_unit == _known_unit(unit)
 
     def value_in(self, unit: str) -> float | None:
-        """Return the finite magnitude in the expected unit or an equivalent spelling."""
+        """Read the finite magnitude if the declared unit matches.
+
+        Parameters
+        ----------
+        unit : str
+            Expected unit label. Equivalent registered spellings are valid.
+
+        Returns
+        -------
+        int, float or None
+            Magnitude as supplied if finite and the labels describe the same
+            unit and scale. A mismatch or an invalid magnitude yields None.
+        """
         if not self.matches_unit(unit):
             return None
         return _finite_number(self.value)

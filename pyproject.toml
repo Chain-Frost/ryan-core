@@ -37,3 +37,11 @@ where = ["src"]
 junit_family = "xunit1"
 addopts = "--import-mode=importlib --strict-markers -rs"
 markers = ["slow: optional longer-running integration checks"]
+
+[tool.scientific-docstrings]
+modules = [
+  "ryan_core.functions.engineering_units",
+  "ryan_core.functions.ensemble_statistics",
+  "ryan_core.functions.numeric_validation",
+  "ryan_core.functions.pandas.median_calc",
+]
