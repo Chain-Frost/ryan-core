@@ -21,7 +21,7 @@ from itertools import islice
 from pathlib import Path
 from threading import RLock
 from types import TracebackType
-from typing import Literal
+from typing import Literal, Self
 
 import colorama
 from rich import box
@@ -58,7 +58,7 @@ class _DashboardConsole(Console):
         super().__init__()
         self._render_lock = RLock()
 
-    def __enter__(self) -> _DashboardConsole:
+    def __enter__(self) -> Self:
         self._render_lock.acquire()
         super().__enter__()
         return self
@@ -266,7 +266,7 @@ class LiveWorkflowDashboard:
         self._alert: WorkflowAlert | None = None
         self._failure_record_path: Path | None = None
 
-    def __enter__(self) -> LiveWorkflowDashboard:
+    def __enter__(self) -> Self:
         self._context_depth += 1
         if self._context_depth == 1 and self.enabled and self.console.is_terminal:
             try:

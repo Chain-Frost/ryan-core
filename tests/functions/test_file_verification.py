@@ -114,7 +114,7 @@ def test_junction_rejection_survives_missing_target(tmp_path: Path) -> None:
     executable = shutil.which("cmd.exe")
     if executable is None:
         pytest.skip("Windows command interpreter unavailable")
-    command = subprocess.run(
+    command = subprocess.run(  # noqa: S603 - create a Windows junction between temporary test paths
         [executable, "/c", "mklink", "/J", str(junction), str(target)],
         capture_output=True,
         check=False,

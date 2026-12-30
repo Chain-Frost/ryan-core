@@ -18,13 +18,13 @@ def _outside_path() -> Path:
     return cwd.parent / "other_folder" / "file.txt"
 
 
-def test_is_relative_to_current_directory():
+def test_is_relative_to_current_directory() -> None:
     cwd = Path.cwd()
     assert is_relative_to_current_directory(cwd / "subfolder" / "file.txt") is True
     assert is_relative_to_current_directory(_outside_path()) is False
 
 
-def test_convert_network_path_to_drive_letter():
+def test_convert_network_path_to_drive_letter() -> None:
     network_path = r"\\example.invalid\testing\Project\data.csv"
     expected = Path(r"Q:\Project\data.csv")
     assert convert_network_path_to_drive_letter(Path(network_path)) == Path(network_path)
@@ -34,14 +34,14 @@ def test_convert_network_path_to_drive_letter():
     assert convert_network_path_to_drive_letter(Path("C:/data.csv")) == Path("C:/data.csv")
 
 
-def test_convert_to_relative_path_success():
+def test_convert_to_relative_path_success() -> None:
     cwd = Path.cwd()
     sub_path = cwd / "test" / "file.txt"
     res = convert_to_relative_path(sub_path)
     assert res == Path("test/file.txt")
 
 
-def test_convert_to_relative_path_absolute_fallback():
+def test_convert_to_relative_path_absolute_fallback() -> None:
     # Different drive or root so it cannot be relative
     diff_path = _outside_path()
     res = convert_to_relative_path(diff_path)
@@ -49,7 +49,7 @@ def test_convert_to_relative_path_absolute_fallback():
 
 
 @patch("ryan_core.functions.path_stuff.is_relative_to_current_directory")
-def test_convert_to_relative_path_value_error_fallback(mock_is_relative: MagicMock):
+def test_convert_to_relative_path_value_error_fallback(mock_is_relative: MagicMock) -> None:
     # Force is_relative_to_current_directory to return True, but then relative_to raises ValueError
     mock_is_relative.return_value = True
     diff_path = Path("C:/non_existent_folder/file.txt")
