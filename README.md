@@ -1,27 +1,30 @@
-# ryan-core
+# Ryan Core
 
-Shared engineering units, numeric validation, file discovery, ensemble statistics and process helpers.
+Use Ryan Core to check engineering inputs, convert units and select representative events from
+an ensemble. It provides the shared calculations used by the other Ryan libraries.
 
-[Install](#install-from-pypi) · [Examples](#validate-and-convert-a-discharge) ·
-[Extras](#optional-features) · [Offline install](#install-offline) ·
-[Validation and related projects](#validation-and-related-projects)
+| Task | Start here |
+| --- | --- |
+| Convert a reported flow to m³/s | [Discharge example](#validate-and-convert-a-discharge) |
+| Choose a representative peak near the ensemble mean | [Tie handling](#scalar-ensemble-selection) |
+| Reject invalid values before a calculation | [Numeric validation](src/ryan_core/functions/numeric_validation.py) |
+| Write a CSV without accidentally replacing a report | [CSV writer](src/ryan_core/functions/csv_safety.py) |
 
 ## Install from PyPI
 
-Use Python 3.11 or later. The CI runtime matrix covers Python 3.11, 3.13 and 3.15.
+Use Python 3.11 or later. The first example uses the base package.
 
 ```console
 python -m pip install ryan-core
 ```
 
-See [ryan-core on PyPI](https://pypi.org/project/ryan-core/) for release files and metadata.
+[Optional features](#optional-features) · [Offline installation](#install-offline) ·
+[PyPI releases](https://pypi.org/project/ryan-core/) · [Validation](#validation-and-related-projects)
 
 ## Validate and convert a discharge
 
-The base package installs Pint for engineering conversions and imports it
-only when a conversion needs a different scale. Numeric validation, unit
-recognition, scalar statistics, CSV safety and file fingerprints work
-with the Python standard library alone.
+A peak of 125 cubic feet per second converts to **3.540 m³/s** at three decimal places.
+Check that the input is finite before converting it. Keep the unrounded value for subsequent calculations.
 
 ```python
 from ryan_core.functions.engineering_units import convert_value
@@ -32,11 +35,20 @@ flow_m3s = convert_value(flow_cfs, "cfs", "m³/s")
 print(f"{flow_m3s:.3f} m³/s")  # 3.540 m³/s
 ```
 
+The base package installs Pint for engineering conversions and imports it
+only when a conversion needs a different scale. Numeric validation, unit
+recognition, scalar statistics, CSV safety and file fingerprints work
+with the Python standard library alone.
+
+### Which units can I convert?
+
 The engineering registry accepts inches and feet, their square units, cubic
 feet per second and feet per second. It also recognizes the metadata labels
 `s/m^(1/3)`, `m^(1/2)/s` and `m^(8/3)` for Manning roughness, weir discharge
 coefficients and hydraulic section factors. The conversion API rejects these
 metadata labels.
+
+### Input and report checks
 
 Use `strict_finite_float` and `strict_positive_integer` in
 `ryan_core.functions.numeric_validation` for model inputs that require
