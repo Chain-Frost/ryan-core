@@ -47,12 +47,42 @@ class MedianStatistics(TypedDict, total=False):
 
 
 def upper_middle_position(row_count: int) -> int:
-    """Preserve the original pandas helper and its keyword argument."""
+    """Calculate the zero-based upper-middle rank.
+
+    Parameters
+    ----------
+    row_count : int
+        Number of observations in a nonempty ascending population.
+
+    Returns
+    -------
+    int
+        Middle rank for odd counts or the greater middle rank for even counts.
+    """
     return ensemble_statistics.upper_middle_position(row_count)
 
 
 def middle_position(row_count: int, median_rank: params.MedianRank = params.MIDDLE.UPPER_MIDDLE) -> int:
-    """Return the selected ascending rank for a nonempty population."""
+    """Calculate the requested zero-based middle rank.
+
+    Parameters
+    ----------
+    row_count : int
+        Number of observations in a nonempty ascending population.
+    median_rank : {"lower_middle", "upper_middle"}, optional
+        Which of the middle pair to use for even counts. Both settings
+        select the same rank for odd counts.
+
+    Returns
+    -------
+    int
+        Position of the requested middle member.
+
+    Raises
+    ------
+    ValueError
+        If the median rank setting is invalid.
+    """
     return (
         upper_middle_position(row_count)
         if params.MIDDLE(median_rank) == params.MIDDLE.UPPER_MIDDLE
@@ -66,7 +96,24 @@ def nearest_mean_position(
     mean: float | None = None,
     mean_representative: params.MeanRepresentative = params.MEAN.NEAREST_LOWER,
 ) -> int:
-    """Use the scalar selection policy unless the caller supplies its own target."""
+    """Select the position of an observation relative to an arithmetic mean.
+
+    Parameters
+    ----------
+    series : pandas.Series
+        Nonempty finite magnitudes in ascending order and a common unit.
+    mean : float or None, optional
+        Finite selection target in the same unit. If omitted, calculate
+        the inclusive arithmetic mean from the series.
+    mean_representative : MeanRepresentative, optional
+        Choose the nearest observation, breaking distance ties down or up,
+        or choose the closest observation at or below or above the mean.
+
+    Returns
+    -------
+    int
+        Zero-based position in the series, independent of index labels.
+    """
     values = series.tolist()
     rule = params.MEAN(mean_representative)
     if mean is None:
@@ -80,11 +127,22 @@ def nearest_mean_position(
 
 
 def finite_sorted_rows(group: DataFrame, value_column: str) -> DataFrame:
-    """Return finite observations in stable statistic/TP/source order.
+    """Sort usable observations by magnitude and available event identifiers.
 
-    Non-numeric, missing and infinite values do not represent usable hydraulic
-    observations. Zero is a valid observation. Break ties by TP and source
-    identifiers, including paths when filenames alone cannot distinguish sources.
+    Parameters
+    ----------
+    group : pandas.DataFrame
+        Input observations with numeric magnitudes in a common unit.
+    value_column : str
+        Magnitude column, converted with pandas numeric coercion.
+
+    Returns
+    -------
+    pandas.DataFrame
+        Copy containing finite observations, including zero, in ascending
+        magnitude order. Ties use available temporal-pattern and source
+        identifiers, then input order. A missing column or a population
+        without finite values yields an empty copy.
     """
     if value_column not in group.columns:
         return group.iloc[:0].copy()
@@ -123,7 +181,26 @@ def finite_sorted_rows(group: DataFrame, value_column: str) -> DataFrame:
 
 
 def upper_middle_row(group: DataFrame, value_column: str) -> pd.Series:
-    """Choose the upper-middle actual finite observation, including stable ties."""
+    """Select the observed row at the upper-middle finite rank.
+
+    Parameters
+    ----------
+    group : pandas.DataFrame
+        Input observations, with available temporal-pattern and source
+        identifiers used to resolve magnitude ties.
+    value_column : str
+        Column of magnitudes expressed in a common unit.
+
+    Returns
+    -------
+    pandas.Series
+        Row at the upper-middle rank after filtering and sorting.
+
+    Raises
+    ------
+    ValueError
+        If the column is missing or contains no finite values.
+    """
     ordered = finite_sorted_rows(group=group, value_column=value_column)
     if ordered.empty:
         msg = f"No finite values exist for {value_column!r}."
@@ -132,14 +209,49 @@ def upper_middle_row(group: DataFrame, value_column: str) -> pd.Series:
 
 
 def upper_middle_value(group: DataFrame, value_column: str) -> object:
-    """Return the upper-middle finite value, or NA without a finite population."""
+    """Select the magnitude at the upper-middle finite rank.
+
+    Parameters
+    ----------
+    group : pandas.DataFrame
+        Input observations.
+    value_column : str
+        Column of magnitudes expressed in a common unit.
+
+    Returns
+    -------
+    object
+        Observed upper-middle magnitude in the input unit, or pandas.NA
+        if the column is absent or has no finite values.
+    """
     return middle_value(group, value_column)
 
 
 def middle_value(
     group: DataFrame, value_column: str, median_rank: params.MedianRank = params.MIDDLE.UPPER_MIDDLE
 ) -> object:
-    """Return the chosen finite middle member or NA for no usable values."""
+    """Select an observed middle magnitude after filtering non-finite values.
+
+    Parameters
+    ----------
+    group : pandas.DataFrame
+        Input observations.
+    value_column : str
+        Column of magnitudes expressed in a common unit.
+    median_rank : {"lower_middle", "upper_middle"}, optional
+        Which of the two middle observations to choose for even counts.
+
+    Returns
+    -------
+    object
+        Selected magnitude in the input unit, or pandas.NA if the column
+        is absent or has no finite values.
+
+    Raises
+    ------
+    ValueError
+        If the median rank setting is invalid.
+    """
     median_rank = params.MIDDLE(median_rank)
     ordered = finite_sorted_rows(group=group, value_column=value_column)
     if ordered.empty:
@@ -157,7 +269,36 @@ def summarise_duration_statistics(
     median_rank: params.MedianRank = params.MIDDLE.UPPER_MIDDLE,
     tp_value: Callable[[pd.Series], object] | None = None,
 ) -> MedianStatistics:
-    """Calculate finite-member TP statistics and coherent selected-event metadata."""
+    """Calculate statistics and select observed events for one duration.
+
+    Parameters
+    ----------
+    durgrp : pandas.DataFrame
+        Observations for one duration. The caller groups comparable events.
+    stat_col : str
+        Magnitude column. All contributing values use a common unit.
+    tp_col : str
+        Column identifying the temporal pattern.
+    dur_col : str
+        Column identifying storm duration in the caller's duration unit.
+    mean_representative : MeanRepresentative, optional
+        Rule for selecting an actual event relative to the arithmetic mean
+        that includes zeroes.
+    median_rank : {"lower_middle", "upper_middle"}, optional
+        Observed median rank when there are two middle magnitudes.
+    tp_value : callable or None, optional
+        Function that derives a temporal pattern identifier from a selected
+        row. When omitted, read the identifier from ``tp_col``.
+
+    Returns
+    -------
+    MedianStatistics
+        Inclusive and nonzero means, selected event metadata and magnitudes,
+        finite extrema, and population counts and status. Magnitudes retain
+        their input unit. The nonzero mean is NaN if there are no nonzero
+        contributors. An unusable group has NaN statistics and pandas.NA
+        selection identifiers.
+    """
     mean_representative = params.MEAN(mean_representative)
     median_rank = params.MIDDLE(median_rank)
     observed_count = len(durgrp)
@@ -238,28 +379,37 @@ def calculate_median_statistics(
     *,
     median_rank: params.MedianRank = params.MIDDLE.UPPER_MIDDLE,
 ) -> tuple[MedianStatistics, list[MedianStatistics]]:
-    """Return per-duration stats and the record with the largest median.
-    The logic is based on the ``stats`` function in ``TUFLOW_2023_max_med_from POMM_v9.py``.
-    For each duration group the DataFrame is sorted by ``statcol``. The median
-    value is selected, along with the associated temporal pattern. The group with
-    the highest median is returned separately.
+    """Summarise each duration and identify the largest observed median.
 
     Parameters
     ----------
-    thinned_df:
-        Data for a single AEP across multiple temporal patterns and durations.
-    statcol:
-        Column containing the numeric statistic to rank by (e.g. ``"AbsMax"``).
-    tpcol:
-        Column holding the temporal pattern identifier.
-    durcol:
-        Column holding the duration identifier.
+    thinned_df : pandas.DataFrame
+        Observations for one annual exceedance probability (AEP) across
+        multiple temporal patterns and durations.
+    stat_col : str
+        Column of magnitudes expressed in a common unit.
+    tp_col : str
+        Column identifying the temporal pattern.
+    dur_col : str
+        Column identifying storm duration.
+    median_rank : {"lower_middle", "upper_middle"}, optional
+        Observed median rank for bins with an even number of finite values.
 
-    Returns:
+    Returns
     -------
-    tuple[dict[str, Any], list[dict[str, Any]]]
-        A tuple containing the stats for the duration with the largest median and
-        a list of stats for each duration group.
+    tuple of MedianStatistics and list of MedianStatistics
+        Governing record followed by the records for individual duration
+        bins in group order. Equal medians keep the first bin. If all bins
+        are unusable, retain the first bin's record when available. The
+        governing record includes aggregate counts and whole-frame finite
+        bounds, which can include observations with a missing duration.
+
+    Examples
+    --------
+    >>> frame = pd.DataFrame({"peak": [2.0, 5.0], "tp": ["01", "02"], "duration": [60, 60]})
+    >>> critical, bins = calculate_median_statistics(frame, "peak", "tp", "duration")
+    >>> critical["median"], bins[0]["median_TP"]
+    (5.0, '02')
     """
     max_stats_dict: MedianStatistics = {}
     bin_stats_list: list[MedianStatistics] = []
@@ -316,7 +466,25 @@ def calculate_median_statistics(
 def median_calc(
     thinned_df: pd.DataFrame, statcol: str, tpcol: str, durcol: str
 ) -> tuple[MedianStatistics, list[MedianStatistics]]:
-    """Compatibility wrapper retaining the legacy public function name."""
+    """Calculate duration statistics through the legacy entry point.
+
+    Parameters
+    ----------
+    thinned_df : pandas.DataFrame
+        Observations for one annual exceedance probability.
+    statcol : str
+        Magnitude column, with all values in a common unit.
+    tpcol : str
+        Column identifying the temporal pattern.
+    durcol : str
+        Column identifying storm duration.
+
+    Returns
+    -------
+    tuple of MedianStatistics and list of MedianStatistics
+        Governing record and per-duration records using the upper-middle
+        finite observation as the median.
+    """
     return calculate_median_statistics(thinned_df=thinned_df, stat_col=statcol, tp_col=tpcol, dur_col=durcol)
 
 
@@ -331,7 +499,31 @@ def closure_policy(
     representative: params.Representative | None = None,
     critical_ranking: params.CriticalRanking | None = None,
 ) -> params.Policy:
-    """Map the sampled closure legacy middle rank to independent selection settings."""
+    """Resolve independent statistic, representative and ranking settings.
+
+    Parameters
+    ----------
+    median_rank : MedianRank or None, optional
+        Legacy choice of lower or upper middle. None defaults to upper middle.
+        Supplies defaults for the statistic and representative.
+    statistic : Statistic or None, optional
+        Override the default duration statistic.
+    representative : Representative or None, optional
+        Override the default observed event selection.
+    critical_ranking : CriticalRanking or None, optional
+        Rank durations by statistic or representative. None ranks by statistic.
+
+    Returns
+    -------
+    Policy
+        Resolved settings for selecting the governing duration.
+
+    Raises
+    ------
+    ValueError
+        If a setting is invalid or representative ranking is requested
+        with selection disabled.
+    """
     lower = median_rank is not None and params.MIDDLE(median_rank) == params.MIDDLE.LOWER_MIDDLE
     return params.policy(
         statistic,
@@ -371,7 +563,24 @@ def _closure_bin(
 
 
 def summarise_closure_group(group: DataFrame, *, policy: params.Policy) -> ClosureGroup:
-    """Summarise finite closure hours and the representative of the governing storm duration."""
+    """Summarise finite closure hours and find the governing storm duration.
+
+    Parameters
+    ----------
+    group : pandas.DataFrame
+        Comparable closure observations with ``Duration`` identifiers,
+        ``TP`` temporal-pattern identifiers and ``Duration_Exceeding`` in hours.
+    policy : Policy
+        Settings for the duration statistic, representative and ranking.
+
+    Returns
+    -------
+    ClosureGroup
+        Governing duration and optional representative, statistic, ranking
+        value and mean in hours, whole-group bounds and contributing and
+        unusable counts. Equal ranks keep the first duration in group order.
+        Bounds include finite records with missing duration identifiers.
+    """
     best_rank = float("-inf")
     central = average = float("nan")
     winner: object = pd.NA
@@ -471,6 +680,15 @@ def review_closure_events(
         distinguish trim_runcode when present. Keep the original event identifiers.
     model : {"RORB", "TUFLOW"}
         Use the corresponding grouping, missing-key and temporal-pattern tie rules.
+    median_rank : MedianRank or None, optional
+        Legacy rank that sets the default statistic and representative.
+        None defaults to upper middle.
+    statistic : Statistic or None, optional
+        Override the default duration statistic.
+    representative : Representative or None, optional
+        Override the default event selection.
+    critical_ranking : CriticalRanking or None, optional
+        Specify the ranking basis. None ranks by the calculated statistic.
 
     Returns
     -------
@@ -484,7 +702,8 @@ def review_closure_events(
     Raises
     ------
     ValueError
-        Unsupported model, missing required fields, duplicate or reserved columns.
+        Unsupported model, missing required fields, duplicate or reserved columns,
+        or invalid selection settings.
 
     Examples
     --------

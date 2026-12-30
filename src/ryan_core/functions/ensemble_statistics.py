@@ -40,7 +40,33 @@ Ranking = Literal["statistic", "representative"]
 
 @dataclass(frozen=True, slots=True)
 class EnsembleSummary:
-    """Calculated scalar, optional source event, and contributing population."""
+    """Record an ensemble statistic, an optional source event and population counts.
+
+    Attributes
+    ----------
+    statistic : Statistic
+        Calculation used for the central value.
+    value : float
+        Calculated scalar in the observations' original unit.
+    representative : Representative
+        Rule used to select an observed value, if any.
+    index : int or None
+        Zero-based position in the original sequence, if selected.
+    selected_value : float or None
+        Actual selected observation in the same unit as ``value``.
+    count : int
+        Number of contributing observations.
+    excluded : int
+        Number of observations removed during filtering.
+    percentile : float or None
+        Requested percentile on the 0 to 100 scale, if applicable.
+    exclude_zeroes : bool
+        Whether zero-valued observations were excluded by policy.
+    missing : {"reject", "exclude"}
+        Policy for non-finite observations.
+    expected_count : int or None
+        Required input population before filtering, if specified.
+    """
 
     statistic: Statistic
     value: float
@@ -55,12 +81,41 @@ class EnsembleSummary:
     expected_count: int | None
 
     def ranking_value(self, basis: Ranking) -> float:
-        """Require an explicit basis before comparing duration bins."""
+        """Return the requested score for comparing duration bins.
+
+        Parameters
+        ----------
+        basis : {"statistic", "representative"}
+            Use the calculated scalar or the observed representative value.
+
+        Returns
+        -------
+        float
+            Score in the same unit as the input observations.
+
+        Raises
+        ------
+        ValueError
+            If the ranking basis is invalid or requires a missing
+            representative.
+        """
         return _MidpointSummary(self.value, self.selected_value).ranking_value(basis)
 
 
 def upper_middle_position(row_count: int) -> int:
-    """Zero-based upper-middle rank in ascending order."""
+    """Calculate the zero-based upper-middle rank in ascending order.
+
+    Parameters
+    ----------
+    row_count : int
+        Number of rows in a nonempty population.
+
+    Returns
+    -------
+    int
+        Middle rank for an odd count or the greater middle rank for an even
+        count.
+    """
     return row_count // 2
 
 
@@ -124,7 +179,40 @@ def _measure(
 
 
 def representative_position(ordered: list[float], target: float, rule: Representative) -> int | None:
-    """Select a zero-based position from finite ascending values, keeping the first duplicate for mean rules."""
+    """Select a representative position from finite ascending values.
+
+    Parameters
+    ----------
+    ordered : list of float
+        Nonempty finite observations in ascending order and a common unit.
+    target : float
+        Finite selection target in the same unit as the observations.
+        Directional and nearest rules clamp it to the observed range.
+    rule : Representative
+        Selection rule. The middle rules count observations. The directional
+        rules choose the closest value at or above or at or below the target.
+        Nearest rules compare distances, with explicit lower or upper tie
+        preferences where requested.
+
+    Returns
+    -------
+    int or None
+        Zero-based position in ``ordered``, or None for ``"none"``.
+        Directional and explicit nearest rules use the first position at a
+        duplicated value.
+
+    Raises
+    ------
+    ValueError
+        If ``"nearest"`` encounters duplicate nearest observations or a tie
+        between bracketing values.
+
+    Notes
+    -----
+    Distances to the two bracketing values are treated as tied if their
+    difference is at most two units in the last place of the smaller
+    distance. Use ``"nearest_lower"`` or ``"nearest_upper"`` to resolve ties.
+    """
     if rule == "none":
         return None
     if rule == "upper_middle":
@@ -202,12 +290,65 @@ def summarise_ensemble(
     missing: Literal["reject", "exclude"] = "reject",
     expected_count: int | None = None,
 ) -> EnsembleSummary:
-    """Summarise one duration, optionally selecting a real event.
+    """Calculate a scalar for one ensemble and optionally select an observed event.
 
-    The complete population is checked before filtering. Non-finite values
-    require explicit exclusion. Zero weights never contribute. Middle ranks
-    count eligible observations, whereas the weighted median uses mass.
-    Preorder by TP or source ID for deterministic ties between equal values.
+    Parameters
+    ----------
+    values : sequence of float
+        Observations from one comparable cohort, expressed in a common unit.
+        The caller checks cohort identity, units and time coverage. Order
+        equal values by temporal pattern or source ID to control tie results.
+    statistic : Statistic
+        Arithmetic mean, nonzero mean, median, lower or upper middle value,
+        weighted mean, weighted median, or linear percentile. The median
+        averages the two middle values for even populations.
+    representative : Representative, optional
+        Rule for selecting an observed event. Use ``"none"`` to omit it,
+        a nearest or directional rule to compare with the calculated scalar,
+        or a middle rule to select by observation rank.
+    weights : sequence of float or None, optional
+        One finite nonnegative relative weight per observation. Required for
+        weighted statistics only. Zero weight removes an observation.
+    percentile : float or None, optional
+        Percentile on the inclusive 0 to 100 scale. Required for
+        ``"percentile"`` only, which uses NumPy's linear interpolation.
+    exclude_zeroes : bool, optional
+        Remove zero-valued observations when true. The nonzero mean always
+        removes zero values.
+    missing : {"reject", "exclude"}, optional
+        Reject non-finite observations or remove them from the calculation.
+    expected_count : int or None, optional
+        Required total population size before any filtering.
+
+    Returns
+    -------
+    EnsembleSummary
+        Calculated statistic, optional selected value and original input
+        index, contributing and excluded counts, and calculation settings.
+        Both magnitudes use the same unit as the observations.
+
+    Raises
+    ------
+    ValueError
+        If a rule or statistic argument is invalid, the total count differs
+        from the expected count, a non-finite observation is rejected, no
+        observations contribute, the statistic is non-finite, or a unique
+        nearest event is required but unavailable.
+
+    Notes
+    -----
+    The weighted median is the first ascending observation whose cumulative
+    weight reaches at least half the contributing weight. Middle
+    representative rules count eligible observations, regardless of weight.
+
+    Examples
+    --------
+    >>> result = summarise_ensemble(
+    ...     [8.0, 2.0, 5.0], statistic="weighted_median",
+    ...     weights=[1.0, 1.0, 0.0], representative="nearest_lower",
+    ... )
+    >>> result.value, result.index, result.count, result.excluded
+    (2.0, 1, 2, 1)
     """
     if statistic not in get_args(Statistic) or representative not in get_args(Representative):
         msg = "Unknown statistic or representative rule"
@@ -254,13 +395,40 @@ def summarise_ordered_peaks(
     selection: Literal["standard", "rounded_midpoint"] = "standard",
     observed_mean: float | None = None,
 ) -> EnsembleSummary:
-    """Summarise finite ascending peak groups.
+    """Calculate a statistic and optional representative for ascending peaks.
 
-    The standard policy expects previously validated peaks and resolves nearest
-    mean ties using the arithmetic residual. The explicit rounded_midpoint policy
-    compares the reported scalar to the rounded midpoint and accepts a previously
-    computed mean. It returns the first index at the selected value. Retain all
-    matching source events separately if identities matter.
+    Parameters
+    ----------
+    ordered : list of float
+        Nonempty finite peak magnitudes in ascending order and a common
+        unit. Validate the cohort before using the standard policy.
+    statistic : {"mean", "median", "median_lower", "median_upper"}
+        Arithmetic mean, conventional median, or either middle order statistic.
+    representative : Representative
+        Rule for selecting an observed event. The rounded midpoint policy
+        requires an explicit tie rule when selecting by nearest distance.
+    selection : {"standard", "rounded_midpoint"}, optional
+        The standard policy uses the arithmetic residual for near-mean
+        ties. The rounded midpoint policy compares the reported scalar
+        with the rounded midpoint of the bracketing observations.
+    observed_mean : float or None, optional
+        Precomputed arithmetic mean of the same peaks in their original
+        unit. Only supported with ``"mean"`` and ``"rounded_midpoint"``.
+
+    Returns
+    -------
+    EnsembleSummary
+        Calculated and optional selected magnitudes in the original unit,
+        optional position in ``ordered``, and population counts. The rounded
+        midpoint policy returns the first position at the selected magnitude.
+
+    Raises
+    ------
+    ValueError
+        If the peak sequence is empty, the policy and mean are
+        incompatible, the statistic is non-finite, or the requested
+        representative is ambiguous under the chosen policy. The rounded
+        midpoint policy also rejects non-finite or unsorted peaks.
     """
     if not ordered:
         msg = "No contributing observations"
