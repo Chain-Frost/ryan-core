@@ -184,7 +184,7 @@ def _shutdown_harness(mode: str, path: Path, relay: str) -> subprocess.Completed
     root = Path(__file__).resolve().parents[2]
     env = os.environ.copy()
     env["PYTHONPATH"] = str(root)
-    result = subprocess.run(
+    result = subprocess.run(  # noqa: S603 - launch the repository shutdown harness
         [sys.executable, str(root / "tests/support/logging_shutdown_harness.py"), mode, str(path), relay],
         cwd=root,
         env=env,

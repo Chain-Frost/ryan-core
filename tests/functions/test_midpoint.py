@@ -75,9 +75,17 @@ def test_invalid_mean(bad_mean: float) -> None:
         summarise_ordered_peaks([1.0], "mean", "none", selection="rounded_midpoint", observed_mean=bad_mean)
 
 
-@pytest.mark.parametrize("values", [[], [inf], [1.0, 0.0], [False]])
-def test_invalid_peaks(values: list[float]) -> None:
-    with pytest.raises(ValueError):
+@pytest.mark.parametrize(
+    ("values", "message"),
+    [
+        ([], "No contributing observations"),
+        ([inf], "Expected a nonempty group of finite peaks"),
+        ([1.0, 0.0], "Expected ascending peaks"),
+        ([False], "Expected a nonempty group of finite peaks"),
+    ],
+)
+def test_invalid_peaks(values: list[float], message: str) -> None:
+    with pytest.raises(ValueError, match=message):
         summarise_ordered_peaks(values, "mean", "none", selection="rounded_midpoint")
 
 

@@ -73,7 +73,7 @@ def _run_spawned_pool(tmp_path: Path) -> None:
 
 def test_run_dashboard_workflow_report_spawned_pool(tmp_path: Path) -> None:
     # A script entry point is importable under spawn even with pytest's importlib mode.
-    result = subprocess.run(
+    result = subprocess.run(  # noqa: S603 - launch this repository test script under the current interpreter
         [sys.executable, str(Path(__file__).absolute()), str(tmp_path)],
         cwd=tmp_path,
         capture_output=True,

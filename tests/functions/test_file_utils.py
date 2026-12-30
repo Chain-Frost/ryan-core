@@ -94,7 +94,9 @@ def test_find_files_inclusion_only(setup_test_environment: Path, load_expected_f
     assert set(matched_files) == set(expected_files), "Inclusion-only test failed."
 
 
-def test_find_files_with_exclusions_effective(setup_test_environment: Path, load_expected_files: dict[str, list[str]]):
+def test_find_files_with_exclusions_effective(
+    setup_test_environment: Path, load_expected_files: dict[str, list[str]]
+) -> None:
     """
     Test the find_files_parallel function with inclusion and exclusion patterns that affect results.
     """
@@ -124,7 +126,7 @@ def test_find_files_with_exclusions_effective(setup_test_environment: Path, load
     assert set(matched_files) == set(expected_files), "Inclusion with effective exclusions test failed."
 
 
-def test_find_files_log_summary(setup_test_environment: Path, load_expected_files: dict[str, list[str]]):
+def test_find_files_log_summary(setup_test_environment: Path, load_expected_files: dict[str, list[str]]) -> None:
     """
     Test the find_files_parallel function with inclusion and exclusion patterns that affect results.
     """
@@ -151,7 +153,9 @@ def test_find_files_log_summary(setup_test_environment: Path, load_expected_file
     assert set(matched_files) == set(expected_files), "Inclusion with effective exclusions test failed."
 
 
-def test_find_files_exclusions_no_effect(setup_test_environment: Path, load_expected_files: dict[str, list[str]]):
+def test_find_files_exclusions_no_effect(
+    setup_test_environment: Path, load_expected_files: dict[str, list[str]]
+) -> None:
     """
     Test the find_files_parallel function with exclusion patterns that do not affect the outcome.
     """
@@ -178,7 +182,9 @@ def test_find_files_exclusions_no_effect(setup_test_environment: Path, load_expe
     assert set(matched_files) == set(expected_files), "Exclusions with no effect test failed."
 
 
-def test_find_files_multiple_inclusions(setup_test_environment: Path, load_expected_files: dict[str, list[str]]):
+def test_find_files_multiple_inclusions(
+    setup_test_environment: Path, load_expected_files: dict[str, list[str]]
+) -> None:
     """
     Test the find_files_parallel function with multiple inclusion patterns.
     """
@@ -208,7 +214,7 @@ def test_find_files_multiple_inclusions(setup_test_environment: Path, load_expec
 
 def test_find_files_multiple_inclusions_and_exclusions(
     setup_test_environment: Path, load_expected_files: dict[str, list[str]]
-):
+) -> None:
     """
     Test the find_files_parallel function with multiple inclusion and exclusion patterns.
     """
@@ -238,7 +244,7 @@ def test_find_files_multiple_inclusions_and_exclusions(
     assert set(matched_files) == set(expected_files), "Multiple inclusions with exclusions test failed."
 
 
-def test_find_files_no_matches(setup_test_environment: Path, load_expected_files: dict[str, list[str]]):
+def test_find_files_no_matches(setup_test_environment: Path, load_expected_files: dict[str, list[str]]) -> None:
     """
     Test the find_files_parallel function when no files match the inclusion patterns.
     """
@@ -299,7 +305,7 @@ def test_find_files_empty_root_dirs(load_expected_files: dict[str, list[str]]) -
 
 def test_find_files_with_report_level(
     setup_test_environment: Path, load_expected_files: dict[str, list[str]], caplog: pytest.LogCaptureFixture
-):
+) -> None:
     """
     Test the find_files_parallel function with report_level enabled.
     """
