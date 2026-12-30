@@ -49,12 +49,12 @@ jobs:
     steps:
       - uses: actions/checkout@v6
         with:
+          fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-python@v6
         with:
           python-version: '3.11'
       - name: Load the Ryan Tools calendar allocator
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         uses: actions/checkout@v6
         with:
           repository: Chain-Frost/ryan-tools
@@ -63,6 +63,7 @@ jobs:
           sparse-checkout: repo-scripts/auto_release_version.py
           sparse-checkout-cone-mode: false
           persist-credentials: false
+      - run: python -m ci.check_calendar
       - uses: Chain-Frost/ryan-tools/.github/actions/specialist-wheel@63bb11e8e55ff9bb0d8120711203434f5cb31575
   minimum:
     name: Installed import
