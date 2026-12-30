@@ -31,8 +31,12 @@ def test_installed_capability_recipes() -> None:
     }
     assert len(capabilities) == 3
     for entry in capabilities:
-        assert entry["title"] and entry["keywords"] and entry["inputs"] and entry["result"]
-        assert entry["limits"] and entry["expected"]
+        assert entry["title"]
+        assert entry["keywords"]
+        assert entry["inputs"]
+        assert entry["result"]
+        assert entry["limits"]
+        assert entry["expected"]
         assert entry["requires"] == []
         assert entry["native"] is False
         assert callable(getattr(import_module(entry["module"]), entry["function"]))
