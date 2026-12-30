@@ -112,7 +112,7 @@ def test_windows_junction_to_ancestor(tmp_path: Path) -> None:
     (root / "sample.csv").write_text("data", encoding="utf-8")
     junction = nested / "junction"
     cmd_exe = Path(os.environ["SystemRoot"]) / "System32" / "cmd.exe"
-    result = subprocess.run(
+    result = subprocess.run(  # noqa: S603 - system cmd.exe creates a junction between temporary test paths
         [str(cmd_exe), "/c", "mklink", "/J", str(junction), str(root)],
         capture_output=True,
         text=True,

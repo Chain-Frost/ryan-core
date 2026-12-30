@@ -45,7 +45,7 @@ def run_harness(*args: str) -> subprocess.CompletedProcess[str]:
 
     env: dict[str, str] = os.environ.copy()
     env["PYTHONPATH"] = str(REPO_ROOT)
-    return subprocess.run(
+    return subprocess.run(  # noqa: S603 - launch the repository logging harness
         [sys.executable, str(HARNESS), *args],
         cwd=REPO_ROOT,
         env=env,

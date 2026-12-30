@@ -178,7 +178,7 @@ def test_parent_console_relay_keeps_every_info_line_during_rich_redraws(tmp_path
     env["PYTHONPATH"] = str(repo_root)
     env["TERM"] = "xterm-256color"
     env["FORCE_COLOR"] = "1"
-    result = subprocess.run(
+    result = subprocess.run(  # noqa: S603 - launch the repository dashboard harness
         [sys.executable, str(harness), str(log_file)],
         capture_output=True,
         text=True,

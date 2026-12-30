@@ -13,7 +13,7 @@ from ryan_core.functions.dataframe_helpers import (
 class TestMergeAndSortData:
     """Tests for merge_and_sort_data function."""
 
-    def test_merge_basic(self):
+    def test_merge_basic(self) -> None:
         """Test merging two simple DataFrames."""
         df1 = pd.DataFrame({"A": [1, 2]})
         df2 = pd.DataFrame({"A": [3, 4]})
@@ -21,19 +21,19 @@ class TestMergeAndSortData:
         assert len(result) == 4
         assert result["A"].tolist() == [1, 2, 3, 4]
 
-    def test_merge_and_sort(self):
+    def test_merge_and_sort(self) -> None:
         """Test merging and sorting."""
         df1 = pd.DataFrame({"A": [2, 1]})
         df2 = pd.DataFrame({"A": [4, 3]})
         result = merge_and_sort_data([df1, df2], sort_column="A", ascending=True)
         assert result["A"].tolist() == [1, 2, 3, 4]
 
-    def test_merge_empty_list(self):
+    def test_merge_empty_list(self) -> None:
         """Test merging an empty list of frames."""
         result = merge_and_sort_data([])
         assert result.empty
 
-    def test_sort_column_missing(self):
+    def test_sort_column_missing(self) -> None:
         """Test sorting by a non-existent column (should warn but not fail)."""
         df1 = pd.DataFrame({"A": [1]})
         result = merge_and_sort_data([df1], sort_column="B")
@@ -44,13 +44,13 @@ class TestMergeAndSortData:
 class TestReorderColumns:
     """Tests for reorder_columns function."""
 
-    def test_prioritized_columns(self):
+    def test_prioritized_columns(self) -> None:
         """Test that prioritized columns come first."""
         df = pd.DataFrame({"C": [1], "A": [1], "B": [1]})
         result = reorder_columns(df, prioritized_columns=["A", "B"])
         assert result.columns.tolist() == ["A", "B", "C"]
 
-    def test_prefix_order(self):
+    def test_prefix_order(self) -> None:
         """Test ordering by prefix."""
         df = pd.DataFrame({"other": [1], "pre_2": [1], "pre_1": [1]})
         result = reorder_columns(df, prefix_order=["pre_"])
@@ -58,13 +58,13 @@ class TestReorderColumns:
         assert result.columns.tolist()[:2] == ["pre_1", "pre_2"]
         assert result.columns.tolist()[2] == "other"
 
-    def test_columns_to_end(self):
+    def test_columns_to_end(self) -> None:
         """Test moving columns to the end."""
         df = pd.DataFrame({"Z": [1], "A": [1], "B": [1]})
         result = reorder_columns(df, columns_to_end=["A"])
         assert result.columns.tolist() == ["B", "Z", "A"]  # B and Z sorted alphabetically in remaining
 
-    def test_missing_columns_ignored(self):
+    def test_missing_columns_ignored(self) -> None:
         """Test that missing columns in priority lists are ignored."""
         df = pd.DataFrame({"A": [1]})
         result = reorder_columns(df, prioritized_columns=["X", "A"])
@@ -74,7 +74,7 @@ class TestReorderColumns:
 class TestReorderLongColumns:
     """Tests for reorder_long_columns function."""
 
-    def test_reorder_long(self):
+    def test_reorder_long(self) -> None:
         """Test that specific columns are moved to the end."""
         df = pd.DataFrame({"path": [1], "Value": [1], "file": [1]})
         result = reorder_long_columns(df)
@@ -86,7 +86,7 @@ class TestReorderLongColumns:
 class TestResetCategoricalOrdering:
     """Tests for reset_categorical_ordering function."""
 
-    def test_reset_ordering(self):
+    def test_reset_ordering(self) -> None:
         """Test that categories are sorted alphabetically."""
         df = pd.DataFrame({"cat": pd.Categorical(["b", "a"], categories=["b", "a"], ordered=True)})
         # Initially b < a is False if order is [b, a]? No, index 0 is b.
