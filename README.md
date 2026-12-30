@@ -27,8 +27,8 @@ A peak of 125 cubic feet per second converts to **3.540 m³/s** at three decimal
 Check that the input is finite before converting it. Keep the unrounded value for subsequent calculations.
 
 ```python
-from ryan_core.functions.engineering_units import convert_value
 from ryan_core.functions.numeric_validation import strict_finite_float
+from ryan_core.units import convert_value
 
 flow_cfs = strict_finite_float(125, "peak discharge")
 flow_m3s = convert_value(flow_cfs, "cfs", "m³/s")
@@ -65,7 +65,7 @@ the tie policy explicitly. The two policies below produce the same mean
 and select different observed peaks.
 
 ```python
-from ryan_core.functions.ensemble_statistics import summarise_ordered_peaks
+from ryan_core.statistics import summarise_ordered_peaks
 
 peaks = [0.1] * 5 + [0.2] * 5
 standard = summarise_ordered_peaks(peaks, "mean", "nearest_upper")
@@ -81,6 +81,21 @@ the statistic is `"mean"`. Supply ascending finite peaks. The rounded policy
 returns the first index at the selected magnitude. [PyRORB](https://github.com/Chain-Frost/pyrorb)
 preserves all matching event identities and checks cohort completeness, clocks
 and units separately. Native RORBwin behaviour requires separate validation.
+
+## Offline recipes
+
+The installed wheel includes [`capabilities.json`](src/ryan_core/capabilities.json)
+with runnable recipes for discharge conversion, median peak discharge and mean
+peak selection. Each entry lists the public function, its inputs and units,
+the expected result and the limits of the calculation. Applications can read
+the catalogue without importing an optional dependency or contacting a service.
+
+```python
+import json
+from importlib.resources import files
+
+recipes = json.loads(files("ryan_core").joinpath("capabilities.json").read_text(encoding="utf-8"))
+```
 
 ## Optional features
 

@@ -86,6 +86,7 @@ def check(root: Path, name: str, *, wheel: bool, release: bool) -> None:
                 "unexpected resource",
             )
         require(f"{package}/py.typed" in paths, "missing wheel typing marker")
+        require(f"{package}/capabilities.json" in paths, "missing wheel capability catalogue")
         check_notices(root, payload, info)
         if name == "ryan-tuflow":
             require(
