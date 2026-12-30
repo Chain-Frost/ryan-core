@@ -40,5 +40,5 @@ def test_installed_capability_recipes() -> None:
         assert entry["requires"] == []
         assert entry["native"] is False
         assert callable(getattr(import_module(entry["module"]), entry["function"]))
-        assert f'from {entry["module"]} import {entry["function"]}' in entry["example"]
+        assert f"from {entry['module']} import {entry['function']}" in entry["example"]
         exec(compile(entry["example"], entry["id"], "exec"), {})  # noqa: S102 - repository-owned wheel recipes
