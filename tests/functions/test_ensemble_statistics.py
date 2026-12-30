@@ -1,6 +1,7 @@
 """Engineering statistics, actual event identity and duration-ranking contracts."""
 
-from math import inf, nextafter
+from itertools import permutations
+from math import inf, nan, nextafter
 
 import pytest
 
@@ -116,3 +117,32 @@ def test_exact_hits_and_unequal_populations_across_adjacent_samples(rule: Repres
     assert summarise_ensemble([1.0, middle, middle], statistic="mean", representative=rule).index == 1
     assert summarise_ensemble([middle, 1.0, 1.0], statistic="mean", representative=rule).index == 1
     assert summarise_ensemble([0.1, 0.2, 0.3], statistic="mean", representative=rule).index == 1
+
+
+def test_filtered_mean_tie_preserves_first_contributing_source() -> None:
+    # Four equal-weight peaks in m³/s give (2 + 2 + 6 + 6) / 4 = 4 exactly.
+    # Source order can change the first matching event, never its magnitude.
+    choices: tuple[tuple[Representative, float], ...] = (("nearest_lower", 2.0), ("nearest_upper", 6.0))
+    for peaks in set(permutations((0.0, nan, 2.0, 2.0, 6.0, 6.0))):
+        for rule, selected in choices:
+            summary = summarise_ensemble(
+                peaks,
+                statistic="mean",
+                representative=rule,
+                exclude_zeroes=True,
+                missing="exclude",
+                expected_count=6,
+            )
+            assert (summary.count, summary.excluded) == (4, 2)
+            assert (summary.value, summary.selected_value, summary.index) == (4.0, selected, peaks.index(selected))
+
+
+def test_population_defaults_and_incomplete_tie() -> None:
+    peaks = (0.0, nan, 2.0, 2.0, 6.0, 6.0)
+    with pytest.raises(ValueError, match="Non-finite observation"):
+        summarise_ensemble(peaks, statistic="mean")
+    with pytest.raises(ValueError, match="Expected 6 observations"):
+        summarise_ensemble(peaks[1:], statistic="mean", missing="exclude", expected_count=6)
+    default = summarise_ensemble(peaks, statistic="mean", missing="exclude")
+    assert (default.count, default.excluded, default.index) == (5, 1, None)
+    assert default.value == 16 / 5

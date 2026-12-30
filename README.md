@@ -82,6 +82,27 @@ returns the first index at the selected magnitude. [PyRORB](https://github.com/C
 preserves all matching event identities and checks cohort completeness, clocks
 and units separately. Native RORBwin behaviour requires separate validation.
 
+### Audit an adopted event
+
+The selection rules are software conventions. Preserve the statistic, representative,
+ranking basis, units, membership and stable source order with a design comparison.
+The caller establishes a comparable duration, event and physical quantity.
+
+| Decision | Default and override | Evidence |
+| --- | --- | --- |
+| Population | Keep zeros, reject non-finite values and return no event. Exclusion is explicit. An optional expected size checks the supplied count before filtering, without validating event identities. | V1, [population defaults and failure](tests/functions/test_ensemble_statistics.py) |
+| Equal distances | Specify lower or upper for an ambiguous nearest observation. Equal magnitudes retain the first matching input for nearest selection. | V2 arithmetic and V1 permutation check in `test_filtered_mean_tie_preserves_first_contributing_source` |
+| Ordered mean | Standard arithmetic comparison is the default. Request rounded midpoint explicitly for compatibility. An observed mean requires that policy and the same cohort. | V1, [midpoint divergence and invalid inputs](tests/functions/test_midpoint.py) |
+| Critical duration | Choose the statistic or representative to rank bins. Ranking by a missing representative fails. | V1, `test_ranking_by_selected_peak_can_reverse_critical_duration` |
+
+For a six-slot example with one missing observation and one excluded zero, the four
+remaining peaks of 2, 2, 6 and 6 m³/s average exactly 4 m³/s. The two directions
+select 2 and 6 m³/s respectively under every input ordering. The integer arithmetic
+and binary division by four are exact, so the benchmark uses zero absolute and
+relative tolerance. Match source indices and counts exactly. The floating-point
+tie allowance in [the implementation](src/ryan_core/functions/ensemble_statistics.py)
+is a rounding rule, not a measurement tolerance or permission to merge nearby storms.
+
 ## Offline recipes
 
 The installed wheel includes [`capabilities.json`](src/ryan_core/capabilities.json)
