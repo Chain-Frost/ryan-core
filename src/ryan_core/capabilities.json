@@ -24,7 +24,17 @@
     "example": "from math import isclose\n\nfrom ryan_core.units import convert_value\n\nflow_m3s = convert_value(125, \"cfs\", \"m³/s\")\nassert isclose(flow_m3s, 3.539605824, rel_tol=0.0, abs_tol=1e-12)",
     "expected": "125 ft³/s converts to 3.539605824 m³/s.",
     "requires": [],
-    "native": false
+    "native": false,
+    "qualification": {
+      "numerical_regression": {
+        "status": "supported",
+        "scope": "Cubic feet per second to cubic metres per second. The imperial conversion test uses a factor of 0.028316846592.",
+        "references": [
+          "https://github.com/Chain-Frost/ryan-core/blob/d8f62e0a81ff60a983a5296320237cf85610893d/tests/test_capabilities.py",
+          "https://github.com/Chain-Frost/ryan-core/blob/d8f62e0a81ff60a983a5296320237cf85610893d/tests/functions/test_engineering_units.py"
+        ]
+      }
+    }
   },
   {
     "id": "ensemble.summarise_ensemble",
@@ -55,7 +65,17 @@
     "example": "from ryan_core.statistics import summarise_ensemble\n\npeaks_m3s = [12.0, 15.0, 8.0, 10.0]\nsummary = summarise_ensemble(peaks_m3s, statistic=\"median\", representative=\"upper_middle\", expected_count=4)\nassert (summary.value, summary.selected_value, summary.index) == (11.0, 12.0, 0)\nassert (summary.count, summary.excluded) == (4, 0)",
     "expected": "The median is 11.0 m³/s. The upper middle observed event is 12.0 m³/s at original index 0. All four observations contribute.",
     "requires": [],
-    "native": false
+    "native": false,
+    "qualification": {
+      "numerical_regression": {
+        "status": "supported",
+        "scope": "Median, representative observed member and original position for finite synthetic peaks.",
+        "references": [
+          "https://github.com/Chain-Frost/ryan-core/blob/d8f62e0a81ff60a983a5296320237cf85610893d/tests/test_capabilities.py",
+          "https://github.com/Chain-Frost/ryan-core/blob/d8f62e0a81ff60a983a5296320237cf85610893d/tests/functions/test_ensemble_statistics.py"
+        ]
+      }
+    }
   },
   {
     "id": "ensemble.summarise_ordered_peaks",
@@ -84,6 +104,16 @@
     "example": "from ryan_core.statistics import summarise_ordered_peaks\n\npeaks_m3s = [0.1] * 5 + [0.2] * 5\nstandard = summarise_ordered_peaks(peaks_m3s, \"mean\", \"nearest_upper\")\nrounded = summarise_ordered_peaks(peaks_m3s, \"mean\", \"nearest_upper\", selection=\"rounded_midpoint\")\nassert standard.selected_value == 0.2\nassert (rounded.selected_value, rounded.index) == (0.1, 0)",
     "expected": "Standard selection returns 0.2 m³/s. Rounded midpoint selection returns 0.1 m³/s at ordered index 0.",
     "requires": [],
-    "native": false
+    "native": false,
+    "qualification": {
+      "numerical_regression": {
+        "status": "supported",
+        "scope": "Standard and rounded midpoint selection on ordered synthetic peaks, including ties.",
+        "references": [
+          "https://github.com/Chain-Frost/ryan-core/blob/d8f62e0a81ff60a983a5296320237cf85610893d/tests/test_capabilities.py",
+          "https://github.com/Chain-Frost/ryan-core/blob/d8f62e0a81ff60a983a5296320237cf85610893d/tests/functions/test_midpoint.py"
+        ]
+      }
+    }
   }
 ]
