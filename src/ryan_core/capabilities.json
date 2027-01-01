@@ -28,6 +28,14 @@
     "requires": [],
     "native": false,
     "qualification": {
+      "source_reference": {
+        "status": "supported",
+        "scope": "Registered cfs and m³/s discharge labels and the finite-magnitude conversion contract for compatible units.",
+        "references": [
+          "https://github.com/Chain-Frost/ryan-core/blob/86b0855c079433a112141fd97f6ffadf874b34de/src/ryan_core/functions/engineering_units.py#L65-L71",
+          "https://github.com/Chain-Frost/ryan-core/blob/86b0855c079433a112141fd97f6ffadf874b34de/src/ryan_core/functions/engineering_units.py#L187-L236"
+        ]
+      },
       "numerical_regression": {
         "status": "supported",
         "scope": "Cubic feet per second to cubic metres per second. The imperial conversion test uses a factor of 0.028316846592.",
@@ -69,6 +77,14 @@
     "requires": [],
     "native": false,
     "qualification": {
+      "source_reference": {
+        "status": "supported",
+        "scope": "Median of one comparable cohort, upper middle selection by rank, and the representative's original input position.",
+        "references": [
+          "https://github.com/Chain-Frost/ryan-core/blob/86b0855c079433a112141fd97f6ffadf874b34de/src/ryan_core/functions/ensemble_statistics.py#L282-L327",
+          "https://github.com/Chain-Frost/ryan-core/blob/86b0855c079433a112141fd97f6ffadf874b34de/src/ryan_core/functions/ensemble_statistics.py#L487-L501"
+        ]
+      },
       "numerical_regression": {
         "status": "supported",
         "scope": "Median, representative observed member and original position for finite synthetic peaks.",
@@ -108,6 +124,13 @@
     "requires": [],
     "native": false,
     "qualification": {
+      "source_reference": {
+        "status": "supported",
+        "scope": "Arithmetic mean and representative selection for ascending peaks, including the standard and rounded midpoint policy definitions and ordered input position.",
+        "references": [
+          "https://github.com/Chain-Frost/ryan-core/blob/86b0855c079433a112141fd97f6ffadf874b34de/src/ryan_core/functions/ensemble_statistics.py#L390-L445"
+        ]
+      },
       "numerical_regression": {
         "status": "supported",
         "scope": "Standard and rounded midpoint selection on ordered synthetic peaks, including ties.",
